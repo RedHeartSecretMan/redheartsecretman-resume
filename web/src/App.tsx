@@ -26,13 +26,13 @@ const COPY = {
   en: {
     title: 'About Wang Hao',
     paragraphs: [
-      "I'm Wang Hao, an AI systems engineer who works from What → Why → How. I build complex AI systems to be trustworthy, inspectable, and reproducible: a Rust + CUDA LLM inference engine, and agent skills where every number carries its source.",
+      "I'm Wang Hao, an AI application test engineer working across model serving, vision systems, and reproducible tooling. I turn complex AI work into systems that can be tested, explained, and shipped — from traffic VLMs and production algorithms to vLLM and CUDA validation at Iluvatar.",
     ],
   },
   zh: {
     title: 'About Wang Hao',
     paragraphs: [
-      '我是王昊，一名按「What → Why → How」思考的 AI 系统工程师。我把复杂的 AI 系统做得可靠、可解释、可复现：用 Rust + CUDA 写大模型推理引擎，也做让每个数字都能追溯来源的 Agent Skills。',
+      '我是王昊，一名关注模型应用测试、推理系统与视觉算法的 AI 应用工程师。我把复杂的 AI 工作变成可测试、可解释、可交付的系统：从交通多模态大模型与视觉算法，到天数智芯的 vLLM / CUDA 模型应用验证。',
     ],
   },
 }

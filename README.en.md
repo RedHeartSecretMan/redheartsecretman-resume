@@ -12,14 +12,14 @@
   <a href="https://me.redheartsecretman.top/"><img src="docs/preview.jpg" alt="Hero: the 3D character beside the About Wang Hao intro" width="800"></a>
 </p>
 
-I'm Wang Hao (王昊), an AI systems engineer who works through problems as What -> Why -> How. This site puts my resume inside a 3D scene: as you scroll, the camera moves to each chapter and finally into the works gallery.
+I'm Wang Hao (王昊), an AI application test engineer working across model serving, inference systems, and reproducible tooling. This site puts my resume inside a 3D scene: as you scroll, the camera moves through Iluvatar model application testing, traffic AI, optical research, education, and open-source work before reaching the works gallery.
 
 ## Contents
 
 | Section | What's there |
 | --- | --- |
-| About | AI systems engineer focused on reliable, explainable and reproducible AI systems |
-| Resume | Study notes -> go_subtitle -> vision and local-LLM tools -> vllm-oxide -> Agent Skills |
+| About | AI application test engineer focused on model serving and reproducible delivery |
+| Resume | Iluvatar model application testing -> traffic AI productization -> optical research -> education -> open-source systems |
 | Works | Inference systems, Agent Skills, audio/video tools, vision and notes |
 
 Highlights:

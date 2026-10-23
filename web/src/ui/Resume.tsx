@@ -6,7 +6,7 @@ const GH = 'https://github.com/RedHeartSecretMan'
 
 const SOCIAL_LINKS = [{ id: 'github', label: 'GitHub', href: GH }]
 
-// 履历数据（双语）。版本、提交量与性能数据取自各仓库 README / Release（2026-10）。
+// 履历数据（双语）。工作经历与教育信息来自个人简历，开源项目链接到公开仓库。
 interface ResumeGroup {
   heading?: string
   sub?: string
@@ -26,69 +26,68 @@ const RESUME: Record<'en' | 'zh', { title: string; entries: ResumeEntry[] }> = {
     title: 'Résumé',
     entries: [
       {
-        period: '2022 – 2023',
-        place: 'Notes & Foundations',
-        role: 'Machine learning · Algorithms · Optics',
+        period: 'Past year · Present',
+        place: 'Iluvatar · 天数智芯',
+        role: 'AI application test engineer · Model serving',
         points: [
-          'Built a long-running notebook on ML, data structures & algorithms, and paper walkthroughs',
-          'Wrote topic notes on optical phase retrieval, Zernike polynomials, and color spaces',
+          'Develop model application tests for LLM serving, covering installation, compatibility, correctness, performance, and regression workflows',
+          'Work across vLLM, CUDA, model runtimes, and heterogeneous accelerator environments; turn failure evidence into repeatable cases and reports',
         ],
-        groups: [{ heading: 'LearnNoteBook', sub: 'Markdown · Jupyter', link: `${GH}/LearnNoteBook` }],
+        groups: [{ heading: 'Model application testing', sub: 'vLLM · CUDA · Python · CI', }],
       },
       {
-        period: '2023',
-        place: 'go_subtitle',
-        role: 'Author · subtitle generator',
+        period: '2023 – 2025',
+        place: '智慧交通 AI 产品化',
+        role: 'Algorithm engineer · Shanghai Tuli Information Technology',
         points: [
-          'Generates subtitles from audio / video in batch with Whisper and FFmpeg, including English translation',
-          'Published to PyPI as go-subtitle, usable from the CLI or as a Python API',
+          'Built and productized a license-plate restructuring system: hybrid end-to-end and structured recognition reached 97.89% accuracy and supported multi-camera edge deployment',
+          'Developed a traffic-domain VLM with Qwen-VL, VideoMAE features, SFT data, and vLLM + AWQ serving; the pilot supported traffic event reasoning in Nanjing',
         ],
-        groups: [{ heading: 'Repository ↗', sub: 'Python · Whisper', link: `${GH}/go_subtitle` }],
+        groups: [{ heading: 'Representative projects', sub: 'Computer vision · VLM · TensorRT · Docker' }],
       },
       {
-        period: '2024 – 2026',
-        place: 'Vision & Local LLM Tooling',
-        role: 'MMDetection3D · Ollama',
+        period: '2020 – 2023',
+        place: '光子芯片研究院 · 上海理工大学',
+        role: 'Research assistant · MSc in Electronic Information',
         points: [
-          'Ran 3D object detection experiments on an MMDetection3D fork',
-          'Moved a PotPlayer subtitle-translation plugin to the native Ollama API with sliding-window context',
+          'Researched deep-learning reconstruction for scattering imaging and adaptive aberration compensation, combining self-attention with lightweight Transformer architectures',
+          'Contributed to eight papers and developed a strong foundation in image processing, model training, and research communication',
         ],
-        groups: [
-          { heading: 'PotPlayer_ollama_Translate', sub: 'AngelScript', link: `${GH}/PotPlayer_ollama_Translate` },
-        ],
+        groups: [{ heading: 'Shanghai University of Technology', sub: 'GPA 3.63 · Optics · Deep learning' }],
       },
       {
-        period: '2026.07 – Now',
-        place: 'vllm-oxide',
-        role: 'Author · Rust LLM inference engine',
+        period: '2016 – 2023',
+        place: 'Education & foundations',
+        role: 'MSc Electronic Information · BEng Measurement & Control',
         points: [
-          'Candle + custom CUDA kernels: continuous batching, chunked prefill, paged KV cache, prefix caching, recompute preemption',
-          'Qwen3-0.6B BF16 on RTX 4080: 29.76 tok/s decode for 1 request, 115.82 tok/s across 4',
-          'Nearly 300 commits, released v0.1.0 → v0.2.0 with reference-checked correctness gates',
+          'Master’s at Shanghai University of Technology (2020–2023), GPA 3.63; Bachelor’s at Jiangxi University of Science and Technology (2016–2020), GPA 3.41',
+          'Core study: digital image processing, machine learning, automatic control, signal systems, data communication, and sensor technology',
         ],
-        groups: [{ heading: 'Repository ↗', sub: 'Rust · CUDA', link: `${GH}/vllm-oxide` }],
+        groups: [{ heading: '中国智能制造挑战赛华东赛区一等奖', sub: '2019 · 总分第二' }],
       },
       {
-        period: '2026.08 – Now',
-        place: 'Evidence-First Agent Skills',
-        role: 'Author',
+        period: '2024 – Present',
+        place: 'Open-source systems & tooling',
+        role: 'Independent builder · AI infrastructure',
+        points: [
+          'Build public tools around inference systems, evidence-first research, media automation, and multi-agent workflows',
+          'Use Rust, Python, CUDA, React, and TypeScript to make experiments easier to reproduce and inspect',
+        ],
         groups: [
           {
-            heading: 'a-share-research-skill',
-            sub: 'v0.4.0',
-            link: `${GH}/a-share-research-skill`,
+            heading: 'vllm-oxide',
+            sub: 'Rust · CUDA',
+            link: `${GH}/vllm-oxide`,
             items: [
-              '12 research tasks and 6 fixed workflows behind a single deterministic run --request CLI',
-              'Ambiguous identities fail closed; source failures never switch sources silently',
+              'LLM inference engine experiments with continuous batching, paged KV cache, prefix caching, and reference-checked correctness',
             ],
           },
           {
-            heading: 'dag-skill',
-            sub: 'v0.4.2',
-            link: `${GH}/dag-skill`,
+            heading: 'Agent Skills',
+            sub: 'Python · Git · deterministic workflows',
+            link: `${GH}/a-share-research-skill`,
             items: [
-              'Coordinator / Execution agents deliver approved Spec-and-Ticket DAGs',
-              'Each candidate gets fresh code review; integration advances by compare-and-swap',
+              'Evidence-first research and DAG execution tools with explicit contracts, failure boundaries, and reviewable outputs',
             ],
             links: SOCIAL_LINKS,
           },
@@ -100,69 +99,68 @@ const RESUME: Record<'en' | 'zh', { title: string; entries: ResumeEntry[] }> = {
     title: 'Résumé',
     entries: [
       {
-        period: '2022 – 2023',
-        place: '学习笔记与知识体系',
-        role: '机器学习 · 数据结构与算法 · 光学',
+        period: '过去一年 · 至今',
+        place: '天数智芯 · Iluvatar',
+        role: 'AI 应用测试开发工程师 · 模型服务',
         points: [
-          '长期整理机器学习主线 / 支线、数据结构与算法、论文串讲等系统笔记',
-          '专题记录光学相位恢复、Zernike 多项式、色彩空间等研究内容',
+          '负责大模型应用测试开发，覆盖安装部署、依赖兼容、结果正确性、性能回归与问题复现等流程',
+          '围绕 vLLM、CUDA、模型运行时和异构加速环境沉淀可重复测试用例，把失败证据整理为可审查的测试报告',
         ],
-        groups: [{ heading: 'LearnNoteBook', sub: 'Markdown · Jupyter', link: `${GH}/LearnNoteBook` }],
+        groups: [{ heading: '模型应用测试', sub: 'vLLM · CUDA · Python · CI' }],
       },
       {
-        period: '2023',
-        place: 'go_subtitle',
-        role: '作者 · 音视频字幕生成工具',
+        period: '2023 – 2025',
+        place: '智慧交通 AI 产品化',
+        role: '算法工程师 · 上海图丽信息技术有限公司',
         points: [
-          '基于 Whisper 与 FFmpeg，从音频或视频批量生成字幕，支持英文翻译',
-          '以 go-subtitle 发布到 PyPI，提供命令行与 Python API 两种用法',
+          '构建并产品化车牌结构化重塑系统，端到端识别与结构化识别结合，车牌识别率达到 97.89%，支持边缘多路实时部署',
+          '基于 Qwen-VL、VideoMAE、SFT 数据与 vLLM + AWQ 研发交通垂域 VLM，在南京完成交通事件推理试点',
         ],
-        groups: [{ heading: '查看仓库 ↗', sub: 'Python · Whisper', link: `${GH}/go_subtitle` }],
+        groups: [{ heading: '代表项目', sub: '计算机视觉 · VLM · TensorRT · Docker' }],
       },
       {
-        period: '2024 – 2026',
-        place: '视觉与本地大模型工具',
-        role: 'MMDetection3D · Ollama',
+        period: '2020 – 2023',
+        place: '光子芯片研究院 · 上海理工大学',
+        role: '研究员助理 · 电子信息硕士',
         points: [
-          '在 MMDetection3D 分支上开展三维目标检测实验',
-          '将 PotPlayer 字幕翻译插件迁移到 Ollama 原生 API，并加入滑动窗口上下文',
+          '研究基于深度学习的散射成像重构与自适应像差补偿，结合自注意力和轻量化 Transformer 设计网络结构',
+          '参与发表 8 篇论文，形成图像处理、模型训练与科研表达的系统能力',
         ],
-        groups: [
-          { heading: 'PotPlayer_ollama_Translate', sub: 'AngelScript', link: `${GH}/PotPlayer_ollama_Translate` },
-        ],
+        groups: [{ heading: '上海理工大学', sub: 'GPA 3.63 · 光学 · 深度学习' }],
       },
       {
-        period: '2026.07 – 至今',
-        place: 'vllm-oxide',
-        role: '作者 · Rust 大模型推理引擎',
+        period: '2016 – 2023',
+        place: '教育经历与工程基础',
+        role: '电子信息硕士 · 测控技术与仪器本科',
         points: [
-          '基于 Candle 与自定义 CUDA kernel，实现连续批处理、分块预填充、分页 KV Cache、前缀缓存与重算抢占',
-          'Qwen3-0.6B BF16 在 RTX 4080 上单请求解码 29.76 token/s，4 请求 115.82 token/s',
-          '近 300 次提交，发布 v0.1.0 → v0.2.0，以参考实现对照建立正确性门禁',
+          '上海理工大学电子信息硕士（2020–2023，GPA 3.63），江西理工大学测控技术与仪器本科（2016–2020，GPA 3.41）',
+          '主修数字图像处理、机器学习、自动控制、信号与系统、数据通信、传感器技术等课程',
         ],
-        groups: [{ heading: '查看仓库 ↗', sub: 'Rust · CUDA', link: `${GH}/vllm-oxide` }],
+        groups: [{ heading: '中国智能制造挑战赛华东四赛区一等奖', sub: '2019 · 总分第二' }],
       },
       {
-        period: '2026.08 – 至今',
-        place: '证据优先的 Agent Skills',
-        role: '作者',
+        period: '2024 – 至今',
+        place: '开源系统与工具',
+        role: '独立开发 · AI 基础设施',
+        points: [
+          '围绕推理系统、证据优先研究、音视频自动化和多 Agent 工作流持续构建公开工具',
+          '使用 Rust、Python、CUDA、React 和 TypeScript，让实验更易复现、检查和分享',
+        ],
         groups: [
           {
-            heading: 'a-share-research-skill',
-            sub: 'v0.4.0',
-            link: `${GH}/a-share-research-skill`,
+            heading: 'vllm-oxide',
+            sub: 'Rust · CUDA',
+            link: `${GH}/vllm-oxide`,
             items: [
-              '12 类研究任务与 6 个固定方案，统一由确定性 CLI run --request 执行',
-              '证券身份有歧义时失败关闭，来源失败不静默切换，结果保留完整谱系',
+              '实现连续批处理、分页 KV Cache、前缀缓存等大模型推理实验，并以参考实现对照验证正确性',
             ],
           },
           {
-            heading: 'dag-skill',
-            sub: 'v0.4.2',
-            link: `${GH}/dag-skill`,
+            heading: 'Agent Skills',
+            sub: 'Python · Git · 确定性工作流',
+            link: `${GH}/a-share-research-skill`,
             items: [
-              'Coordinator / Execution Agent 分工交付已批准的 Spec-and-Ticket DAG',
-              '每个候选提交独立评审，集成分支以 compare-and-swap 推进',
+              '构建证据优先研究与 DAG 执行工具，强调显式契约、失败边界和可审查输出',
             ],
             links: SOCIAL_LINKS,
           },
