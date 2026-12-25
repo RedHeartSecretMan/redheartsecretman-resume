@@ -13,7 +13,6 @@ import {
 import { getWorkDoc } from '../data/workDocs'
 import { SectionSchematic, TigerCrest, WorkSchematic } from './Artwork'
 import {
-  ArrowUpRightIcon,
   ChevronIcon,
   CloseIcon,
   GlobeSealIcon,
@@ -156,6 +155,10 @@ function WorkDetail({
   const ctaText = item.kind === 'paper' ? data.paperLabel : data.visitLabel
   const doiMatch = doc?.body ? doc.body.match(/https:\/\/doi\.org\/[0-9.]+\/[A-Za-z0-9.\-_()]+/) : null
   const doiUrl = doiMatch ? doiMatch[0].replace(/[.-]+$/, '') : null
+  // Deduplicate: DOI is surfaced once in the masthead action row, so strip any redundant DOI bullet from body
+  const cleanBody = doc?.body
+    ? doc.body.replace(/^\s*-\s*\*\*(?:官方出版链接（DOI）|Publisher DOI)\*\*[^\n]*\n?/gm, '').trim()
+    : ''
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
@@ -370,10 +373,9 @@ function WorkDetail({
               <CloseIcon width={16} height={16} />
             </button>
           </div>
-        </div>
-
-        <div className="wk-detail-progress" aria-hidden="true">
-          <span style={{ width: `${(index / Math.max(1, total - 1)) * 100}%` }} />
+          <div className="wk-detail-progress" aria-hidden="true">
+            <span style={{ width: `${(index / Math.max(1, total - 1)) * 100}%` }} />
+          </div>
         </div>
 
         <div
@@ -432,9 +434,13 @@ function WorkDetail({
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          <span>{ctaText}</span>
-                          <ArrowUpRightIcon width={14} height={14} />
+                          {ctaText}
                         </a>
+                      )}
+                      {link && doiUrl && (
+                        <span className="wk-detail-cta-sep" aria-hidden="true">
+                          ·
+                        </span>
                       )}
                       {doiUrl && (
                         <a
@@ -443,8 +449,7 @@ function WorkDetail({
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          <span>{lang === 'zh' ? '出版商原文 (DOI)' : 'Publisher DOI'}</span>
-                          <ArrowUpRightIcon width={13} height={13} />
+                          {lang === 'zh' ? '出版商原文（DOI）' : 'Publisher DOI'}
                         </a>
                       )}
                     </div>
@@ -456,11 +461,9 @@ function WorkDetail({
                 </div>
               </header>
 
-              <div className="wk-detail-divider" aria-hidden="true">
-                <span className="wk-detail-divider-accent" />
-              </div>
+              <div className="wk-detail-divider" aria-hidden="true" />
 
-              {doc && doc.body ? (
+              {cleanBody ? (
                 <div className="wk-md">
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
@@ -471,7 +474,7 @@ function WorkDetail({
                       ),
                     }}
                   >
-                    {doc.body}
+                    {cleanBody}
                   </ReactMarkdown>
                 </div>
               ) : (
@@ -482,17 +485,9 @@ function WorkDetail({
                 <span className="wk-detail-seal-label">
                   WANG HAO · ME.REDHEARTSECRETMAN.TOP
                 </span>
-                {link && (
-                  <a
-                    className="wk-detail-foot-link"
-                    href={link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span>{ctaText}</span>
-                    <ArrowUpRightIcon width={14} height={14} />
-                  </a>
-                )}
+                <span className="wk-detail-foot-folio">
+                  {section.no} · {section.title}
+                </span>
               </footer>
             </motion.article>
             </AnimatePresence>
