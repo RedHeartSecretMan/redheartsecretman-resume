@@ -90,14 +90,6 @@ export function SectionSchematic({ id }: { id: WorkSection['id'] }) {
           </>
         }
       >
-        {/* Subtle blueprint registration corners */}
-        <g stroke="rgba(243,237,226,0.16)" strokeWidth="0.85">
-          <path d="M 16 26 V 18 H 24" />
-          <path d="M 336 18 H 344 V 26" />
-          <path d="M 16 144 V 152 H 24" />
-          <path d="M 336 152 H 344 V 144" />
-        </g>
-
         {/* Left incoming 4-lane token stream into 2×4 A100 matrix */}
         <g stroke="url(#sec-inf-bus-in)" strokeWidth="1">
           <line x1="14" y1="62" x2="52" y2="62" />
@@ -204,13 +196,9 @@ export function SectionSchematic({ id }: { id: WorkSection['id'] }) {
           </linearGradient>
         }
       >
-        {/* Horizontal datum & vertical verification meridian */}
+        {/* Horizontal datum & borderless vertical verification meridian */}
         <line x1="22" y1="85" x2="344" y2="85" stroke="rgba(243,237,226,0.08)" strokeDasharray="3 5" />
-        <g stroke="rgba(243,237,226,0.20)" strokeWidth="0.85">
-          <line x1="254" y1="22" x2="254" y2="148" strokeDasharray="2.5 4" />
-          <line x1="248" y1="22" x2="260" y2="22" />
-          <line x1="248" y1="148" x2="260" y2="148" />
-        </g>
+        <line x1="254" y1="30" x2="254" y2="140" stroke="rgba(243,237,226,0.18)" strokeWidth="0.85" strokeDasharray="2.5 4" />
 
         {/* Staggered parallel ticket-agent DAG tracks */}
         <g fill="none" strokeLinecap="round">
@@ -287,8 +275,7 @@ export function SectionSchematic({ id }: { id: WorkSection['id'] }) {
 
   if (id === 'optics') {
     // 03 · Computational Optics:
-    // Clean darkroom optical bench — Zernike wavefront contours + faceted crown-glass prism + 4 spectral rays.
-    const benchTicks = [32, 56, 80, 104, 128, 152, 176, 200, 224, 248, 272, 296, 320]
+    // Borderless darkroom optical diagram — Zernike wavefront contours + faceted crown-glass prism + 4 spectral rays.
     const speckles: [number, number, number][] = [
       [-40, -28, 1.3], [-24, -40, 1.0], [34, -30, 1.4], [42, -12, 1.1],
       [-42, 22, 1.1], [-22, 38, 1.4], [28, 34, 1.2], [44, 16, 0.95],
@@ -308,21 +295,13 @@ export function SectionSchematic({ id }: { id: WorkSection['id'] }) {
               <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
             </linearGradient>
             <mask id="sec-opt-ray-mask">
-              <rect x="256" y="24" width="92" height="114" fill="url(#sec-opt-fade)" />
+              <rect x="256" y="30" width="92" height="114" fill="url(#sec-opt-fade)" />
             </mask>
           </>
         }
       >
-        {/* Bottom optical-bench vernier scale rail */}
-        <g stroke="rgba(243,237,226,0.18)" strokeWidth="0.85">
-          <line x1="24" y1="144" x2="336" y2="144" />
-          {benchTicks.map((x, i) => (
-            <line key={x} x1={x} y1="144" x2={x} y2={i % 3 === 0 ? '138' : '141'} />
-          ))}
-        </g>
-
         {/* Left: Crisp Zernike wavefront phase contours + peripheral scattering speckles */}
-        <g transform="translate(94, 78)">
+        <g transform="translate(94, 85)">
           <line x1="-54" y1="0" x2="54" y2="0" stroke="rgba(243,237,226,0.11)" strokeDasharray="3 4" />
           <line x1="0" y1="-50" x2="0" y2="50" stroke="rgba(243,237,226,0.11)" strokeDasharray="3 4" />
           {speckles.map(([sx, sy, sr], idx) => (
@@ -336,7 +315,7 @@ export function SectionSchematic({ id }: { id: WorkSection['id'] }) {
         </g>
 
         {/* Right: Collimated beam -> faceted crown-glass prism -> 4 archival spectral dispersion rays */}
-        <g>
+        <g transform="translate(0, 7)">
           <line x1="166" y1="88" x2="214" y2="78" stroke="#faf5ec" strokeWidth="1.85" strokeLinecap="round" />
           {/* Internal refracted caustic strictly inside prism */}
           <polygon points="214,78 249,70 256,84" fill="#faf5ec" fillOpacity="0.10" />
