@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="zh-CN" data-license-lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>RedHeartSecretMan Résumé</title>
+    <script>
+      (function () {
+        var lang = 'zh';
+        try {
+          var q = new URLSearchParams(window.location.search).get('lang');
+          var saved = localStorage.getItem('landing-language');
+          lang = (q === 'en' || q === 'zh') ? q : (saved === 'en' ? 'en' : 'zh');
+        } catch (e) {}
+        document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+        document.documentElement.dataset.licenseLang = lang;
+        document.title = 'RedHeartSecretMan Résumé';
+        try {
+          document.documentElement.dataset.fontSource =
+            localStorage.getItem('landing-font-source') === 'ipa' ? 'ipa' : 'bundled';
+        } catch (e) {
+          document.documentElement.dataset.fontSource = 'bundled';
+        }
+      })();
+    </script>
+    <meta name="theme-color" content="#070609" />
+    <meta name="robots" content="noindex,follow" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preload" as="font" type="font/woff2" href="./fonts/stix-two-text-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="./fonts/stix-two-text-italic-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="./fonts/lxgw-neo-zhisong-400.woff2" crossorigin />
+    <style>
+      @font-face {
+        font-family: 'STIX Two Text';
+        font-style: normal;
+        font-weight: 400 700;
+        font-display: swap;
+        size-adjust: 108%;
+        src: url('./fonts/stix-two-text-latin.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'STIX Two Text';
+        font-style: italic;
+        font-weight: 400 700;
+        font-display: swap;
+        size-adjust: 108%;
+        src: url('./fonts/stix-two-text-italic-latin.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'LXGW Neo ZhiSong';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        size-adjust: 95%;
+        ascent-override: 93%;
+        descent-override: 25%;
+        src: url('./fonts/lxgw-neo-zhisong-400.woff2') format('woff2');
+      }
+
+      :root {
+        --obsidian-deep: #060508;
+        --obsidian: #0a090e;
+        --paper: #f3ede2;
+        --paper-bright: #faf5ec;
+        --accent: #f0a888;
+        --accent-dim: rgba(240, 168, 136, 0.78);
+        --crimson: #e6493b;
+        --muted: rgba(243, 237, 226, 0.72);
+        --muted-soft: rgba(243, 237, 226, 0.50);
+        --line: rgba(243, 237, 226, 0.12);
+        --line-soft: rgba(243, 237, 226, 0.07);
+        --gutter: clamp(22px, 4.4vw, 68px);
+        --serif: 'STIX Two Text', 'LXGW Neo ZhiSong', 'Songti SC', 'STSong', Georgia, serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+
+      html[data-font-source='ipa'] {
+        --serif: 'STIX Two Text', 'IPAexMincho', 'IPAmjMincho', 'Songti SC', Georgia, serif;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+
+      html {
+        scroll-behavior: smooth;
+        background: var(--obsidian-deep);
+        scrollbar-color: rgba(240, 168, 136, 0.32) #0b0a0e;
+        scrollbar-width: thin;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        color: var(--paper);
+        font-family: var(--serif);
+        font-feature-settings: 'kern' 1, 'liga' 1;
+        font-variant-numeric: lining-nums tabular-nums;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        background:
+          radial-gradient(ellipse 68% 42% at 24% 8%, rgba(86, 52, 40, 0.22) 0%, transparent 66%),
+          radial-gradient(ellipse 56% 44% at 82% 20%, rgba(28, 42, 74, 0.24) 0%, transparent 68%),
+          linear-gradient(180deg, #0b0a10 0%, #070609 48%, #060508 100%);
+      }
+
+      ::selection {
+        background: rgba(230, 73, 59, 0.34);
+        color: var(--paper-bright);
+      }
+
+      /* Unified top header matching site chrome */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 72px;
+        padding-inline: var(--gutter);
+        border-bottom: 1px solid var(--line);
+        background: rgba(8, 7, 11, 0.88);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--paper-bright);
+        text-decoration: none;
+      }
+
+      .brand-name {
+        font: italic 600 19px/1 var(--serif);
+        letter-spacing: 0.03em;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: clamp(18px, 2.4vw, 30px);
+      }
+
+      .header-link,
+      .lang-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        font: 400 16px/1 var(--serif);
+        white-space: nowrap;
+        text-decoration: none;
+        border: 0;
+        background: none;
+        padding: 0;
+        cursor: pointer;
+        transition: color 0.2s ease;
+      }
+
+      .lang-btn {
+        padding: 0 2px;
+        color: var(--muted);
+      }
+
+      .header-link {
+        color: var(--paper-bright);
+        font-weight: 600;
+      }
+
+      .header-link::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -2px;
+        height: 1px;
+        background: rgba(243, 237, 226, 0.34);
+        pointer-events: none;
+        transition: background-color 0.2s ease;
+      }
+
+      .header-link:hover,
+      .lang-btn:hover {
+        color: var(--accent);
+      }
+
+      .header-link:hover::after {
+        background: currentColor;
+      }
+
+      /* Main editorial monograph column */
+      .colophon-main {
+        flex: 1;
+        width: min(860px, calc(100% - var(--gutter) * 2));
+        margin: 0 auto;
+        padding: clamp(38px, 6.5vh, 68px) 0 clamp(64px, 9vh, 96px);
+      }
+
+      .crumb-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px 24px;
+        margin-bottom: clamp(28px, 4.5vh, 42px);
+      }
+
+      .crumb-links,
+      .section-jumps {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 22px;
+      }
+
+      .crumb-links a {
+        font-size: 13.5px;
+        line-height: 1.25;
+        letter-spacing: 0.04em;
+        color: var(--accent);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.24em;
+        text-decoration-color: rgba(240, 168, 136, 0.36);
+        transition: text-decoration-color 0.2s ease, color 0.2s ease;
+      }
+
+      .crumb-links a:hover {
+        color: var(--paper-bright);
+        text-decoration-color: currentColor;
+      }
+
+      .section-jumps a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        letter-spacing: 0.04em;
+        color: var(--muted-soft);
+        text-decoration: none;
+        transition: color 0.2s ease;
+      }
+
+      .section-jumps a:hover {
+        color: var(--paper-bright);
+      }
+
+      .jump-roman {
+        font-style: italic;
+        font-weight: 400;
+        font-size: 12.5px;
+        color: var(--accent-dim);
+      }
+
+      .masthead {
+        padding-bottom: clamp(28px, 4.2vh, 38px);
+        border-bottom: 1px solid var(--line);
+      }
+
+      h1 {
+        margin: 0 0 14px;
+        font-size: clamp(34px, 4.2vw, 48px);
+        font-weight: 400;
+        line-height: 1.12;
+        letter-spacing: 0.02em;
+        color: var(--paper-bright);
+      }
+
+      html[data-license-lang='en'] h1 {
+        font-style: italic;
+        letter-spacing: -0.015em;
+      }
+
+      .lede {
+        margin: 0;
+        max-width: 48em;
+        font-size: 15.5px;
+        line-height: 1.8;
+        color: var(--muted);
+      }
+
+      code {
+        font-family: var(--mono);
+        font-size: 0.86em;
+        color: #f3e4d0;
+        overflow-wrap: anywhere;
+      }
+
+      a.inline-link {
+        color: var(--accent);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.22em;
+        text-decoration-color: rgba(240, 168, 136, 0.36);
+        transition: color 0.2s ease, text-decoration-color 0.2s ease;
+      }
+
+      a.inline-link:hover {
+        color: var(--paper-bright);
+        text-decoration-color: currentColor;
+      }
+
+      /* Three unified editorial sections: I Assets / II Runtime / III Fonts */
+      .colophon-section {
+        margin-top: clamp(34px, 5vh, 48px);
+        scroll-margin-top: 96px;
+      }
+
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px 20px;
+        margin-bottom: 14px;
+      }
+
+      .section-title-group {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 12px;
+      }
+
+      .section-num {
+        font-style: italic;
+        font-weight: 400;
+        font-size: 15px;
+        letter-spacing: 0.05em;
+        color: var(--accent);
+      }
+
+      .section-head h2 {
+        margin: 0;
+        font-size: 21px;
+        font-weight: 400;
+        line-height: 1.3;
+        letter-spacing: 0.02em;
+        color: var(--paper-bright);
+      }
+
+      html[data-license-lang='en'] .section-head h2 {
+        font-style: italic;
+        letter-spacing: -0.005em;
+      }
+
+      .section-meta {
+        font-size: 13px;
+        letter-spacing: 0.03em;
+        color: var(--muted-soft);
+      }
+
+      /* Archival 3-column hairline ledger */
+      .ledger {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .ledger-row {
+        display: grid;
+        grid-template-columns: minmax(180px, 0.9fr) minmax(0, 2.15fr) minmax(168px, 0.85fr);
+        align-items: baseline;
+        gap: 10px 24px;
+        padding: 15px 0;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .ledger-row:last-child {
+        border-bottom: 0;
+      }
+
+      .ledger-name {
+        font-size: 15px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--paper-bright);
+      }
+
+      .ledger-sub {
+        display: block;
+        margin-top: 2px;
+        font-size: 12.5px;
+        font-weight: 400;
+        line-height: 1.45;
+        letter-spacing: 0.01em;
+        color: var(--muted-soft);
+      }
+
+      .ledger-desc {
+        font-size: 14px;
+        line-height: 1.68;
+        color: var(--muted);
+      }
+
+      .ledger-license {
+        text-align: right;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--accent-dim);
+      }
+
+      .ledger-license a {
+        color: var(--accent);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.22em;
+        text-decoration-color: rgba(240, 168, 136, 0.36);
+        transition: color 0.2s ease, text-decoration-color 0.2s ease;
+      }
+
+      .ledger-license a:hover {
+        color: var(--paper-bright);
+        text-decoration-color: currentColor;
+      }
+
+      /* Integrated IPA font-source restoration strip */
+      .ipa-panel {
+        margin-top: 18px;
+        padding: 18px 22px;
+        border: 1px solid rgba(243, 237, 226, 0.13);
+        border-radius: 4px;
+        background: rgba(243, 237, 226, 0.028);
+        display: grid;
+        gap: 12px;
+      }
+
+      .ipa-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px 20px;
+      }
+
+      .ipa-status-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        color: var(--paper-bright);
+      }
+
+      .ipa-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: var(--accent);
+      }
+
+      html[data-font-source='ipa'] .ipa-dot {
+        background: #7ab8ff;
+      }
+
+      .font-source-toggle {
+        font: 400 13.5px/1 var(--serif);
+        padding: 9px 15px;
+        border: 1px solid rgba(243, 237, 226, 0.28);
+        border-radius: 3px;
+        background: rgba(243, 237, 226, 0.03);
+        color: var(--paper-bright);
+        cursor: pointer;
+        transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+      }
+
+      .font-source-toggle:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+        background: rgba(240, 168, 136, 0.07);
+      }
+
+      .ipa-note {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.7;
+        color: var(--muted-soft);
+      }
+
+      /* Quiet architectural footer */
+      .site-footer {
+        border-top: 1px solid var(--line);
+        padding: 22px var(--gutter) 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        color: var(--muted-soft);
+      }
+
+      html[data-license-lang='zh'] .license-lang[data-license-lang='en'],
+      html[data-license-lang='en'] .license-lang[data-license-lang='zh'] {
+        display: none;
+      }
+
+      :focus-visible {
+        outline: 1.5px solid var(--accent);
+        outline-offset: 4px;
+      }
+
+      @media (max-width: 720px) {
+        .site-header { height: 62px; }
+        .section-jumps { display: none; }
+        .ledger-row {
+          grid-template-columns: 1fr;
+          gap: 4px;
+          padding: 14px 0;
+        }
+        .ledger-license {
+          text-align: left;
+          margin-top: 2px;
+        }
+        .ipa-panel { padding: 16px; }
+      }
+    </style>
+  </head>
+  <body data-language="zh">
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="RedHeartSecretMan Résumé">
+        <svg width="23" height="23" viewBox="8 8 48 48" aria-hidden="true">
+          <polygon fill="#f4ede2" points="11,10 22,15.5 20,22 12.5,24.5 15.5,18" />
+          <polygon fill="#f4ede2" points="53,10 42,15.5 44,22 51.5,24.5 48.5,18" />
+          <polygon fill="#f4ede2" points="11,27.5 18,29.5 16,35.5 21.5,41.5 28.5,52 28.5,56 16.5,44.5 12.5,37 15,33.5" />
+          <polygon fill="#f4ede2" points="53,27.5 46,29.5 48,35.5 42.5,41.5 35.5,52 35.5,56 47.5,44.5 51.5,37 49,33.5" />
+          <path fill="#f4ede2" d="M24.5 14.5h15v3.2h-5.9v3.5h4.2v3h-4.2v3.6h6.4V31H24v-3.2h6.4v-3.6h-4.2v-3h4.2v-3.5h-5.9v-3.2Z" />
+          <polygon fill="#e6493b" points="19.5,33.2 29,36.2 26.8,39.4 20.8,36.8" />
+          <polygon fill="#e6493b" points="44.5,33.2 35,36.2 37.2,39.4 43.2,36.8" />
+          <polygon fill="#e6493b" points="32,40.4 37,44.4 32,51.2 27,44.4" />
+        </svg>
+        <span class="brand-name">WANG HAO</span>
+      </a>
+      <nav class="header-actions">
+        <button type="button" class="lang-btn" data-lang-btn aria-label="Switch to English">EN</button>
+        <a class="header-link" href="https://redheartsecretman.top/" target="_blank" rel="noopener noreferrer" data-sibling-link>主页</a>
+      </nav>
+    </header>
+
+    <main class="colophon-main" id="top">
+      <!-- ==================== ZH ==================== -->
+      <article class="license-lang" data-license-lang="zh" lang="zh-CN">
+        <div class="crumb-bar">
+          <nav class="crumb-links" aria-label="返回导航">
+            <a data-back="home" href="./index.html">返回首页</a>
+            <a data-back="footer" href="./index.html#site-footer">返回页尾</a>
+          </nav>
+          <nav class="section-jumps" aria-label="章节跳转">
+            <a href="#assets-zh"><span class="jump-roman">I</span>资产</a>
+            <a href="#runtime-zh"><span class="jump-roman">II</span>运行时</a>
+            <a href="#fonts-zh"><span class="jump-roman">III</span>字体</a>
+          </nav>
+        </div>
+
+        <header class="masthead">
+          <h1>许可</h1>
+          <p class="lede">本页说明简历（<code>me.redheartsecretman.top</code>）所使用的资产、运行时与字体授权。全部模型、解码器、环境贴图与字体均由本站同源提供，不依赖第三方 CDN；如无特别说明，文案以中文为准。</p>
+        </header>
+
+        <section class="colophon-section" id="assets-zh">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-num">I</span>
+              <h2>资产</h2>
+            </div>
+            <span class="section-meta">源码 · 个人履历 · 3D 肖像与贴纸</span>
+          </div>
+          <ul class="ledger">
+            <li class="ledger-row">
+              <div class="ledger-name">站点源码</div>
+              <div class="ledger-desc">仓库 <a class="inline-link" href="https://github.com/RedHeartSecretMan/redheartsecretman-resume" target="_blank" rel="noopener noreferrer">RedHeartSecretMan/redheartsecretman-resume</a> 中的前端与构建源代码。</div>
+              <div class="ledger-license">MIT License</div>
+            </li>
+            <li class="ledger-row">
+              <div class="ledger-name">个人简历内容</div>
+              <div class="ledger-desc">履历条目、项目与论文介绍文案及预览截图属于王昊个人内容，引用时请保留署名。</div>
+              <div class="ledger-license">© 2026 王昊 · 保留所有权利</div>
+            </li>
+            <li class="ledger-row">
+              <div class="ledger-name">3D 肖像与 16 枚贴纸</div>
+              <div class="ledger-desc"><code>me.glb</code> 基于开源基础网格与相机动画改造（见仓库 <code>LICENSE</code>、<code>NOTICE</code>），面部雕刻、眼镜与 16 枚贴纸为个人定制。</div>
+              <div class="ledger-license">个人定制（非 MIT 再分发）</div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="colophon-section" id="runtime-zh">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-num">II</span>
+              <h2>运行时</h2>
+            </div>
+            <span class="section-meta">浏览器本地渲染 · 同源分发</span>
+          </div>
+          <ul class="ledger">
+            <li class="ledger-row">
+              <div class="ledger-name">Three.js</div>
+              <div class="ledger-desc">WebGL 3D 场景、材质着色器与轨道动画播放。</div>
+              <div class="ledger-license"><a href="./vendor/THREE-LICENSE.txt" target="_blank" rel="noopener noreferrer">MIT · 许可全文</a></div>
+            </li>
+            <li class="ledger-row">
+              <div class="ledger-name">Google Draco</div>
+              <div class="ledger-desc">用于解压 <code>me.glb</code> 几何网格的自托管 WASM 解码器。</div>
+              <div class="ledger-license"><a href="https://github.com/google/draco/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a></div>
+            </li>
+            <li class="ledger-row">
+              <div class="ledger-name">React · React DOM</div>
+              <div class="ledger-desc">界面组件渲染与交互状态更新。</div>
+              <div class="ledger-license">MIT License</div>
+            </li>
+            <li class="ledger-row">
+              <div class="ledger-name">@react-three/fiber<span class="ledger-sub">drei · postprocessing</span></div>
+              <div class="ledger-desc">Three.js React 绑定、GLTF 加载与 SMAA 抗锯齿管线。</div>
+              <div class="ledger-license">MIT License</div>
+            </li>
+            <li class="ledger-row">
+              <div class="ledger-name">Framer Motion · Zustand</div>
+              <div class="ledger-desc">页面平滑过渡动画与轻量全局状态管理。</div>
+              <div class="ledger-license">MIT License</div>
+            </li>
+            <li class="ledger-row">
+              <div class="ledger-name">react-markdown<span class="ledger-sub">remark-gfm · rehype-raw</span></div>
+              <div class="ledger-desc">作品与论文详情页的 Markdown 排版渲染。</div>
+              <div class="ledger-license">MIT License</div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="colophon-section" id="fonts-zh">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-num">III</span>
+              <h2>字体</h2>
+            </div>
+            <span class="section-meta">自托管 WOFF2 · 支持 IPA 原始字体切换</span>
+          </div>
+          <ul class="ledger">
+            <li class="ledger-row">
+              <div class="ledger-name">霞鹜新致宋<span class="ledger-sub">LXGW Neo ZhiSong</span></div>
+              <div class="ledger-desc">简历标题与正文中文衬线；按页面用字裁剪子集，衍生自 <a class="inline-link" href="https://github.com/lxgw/LxgwNeoZhiSong" target="_blank" rel="noopener noreferrer">LXGW Neo ZhiSong</a>。</div>
+              <div class="ledger-license"><a href="./fonts/LICENSE-LXGWNeoZhiSong.txt" target="_blank" rel="noopener noreferrer">IPA Font License 1.0</a></div>
+            </li>
+            <li class="ledger-row">
+              <div class="ledger-name">STIX Two Text</div>
+              <div class="ledger-desc">英文、数字与斜体标题的主衬线字体。</div>
+              <div class="ledger-license"><a href="./fonts/OFL-STIXTwoText.txt" target="_blank" rel="noopener noreferrer">SIL OFL 1.1</a></div>
+            </li>
+          </ul>
+
+          <div class="ipa-panel">
+            <div class="ipa-row">
+              <span class="ipa-status-wrap">
+                <span class="ipa-dot" aria-hidden="true"></span>
+                <span data-font-source-status>当前：内置霞鹜新致宋子集（LXGW Neo ZhiSong）</span>
+              </span>
+              <button type="button" class="font-source-toggle" data-font-source-toggle>切换到本机 IPA 原始字体</button>
+            </div>
+            <p class="ipa-note">霞鹜新致宋衍生自 IPAexMincho / IPAmjMincho。依照 IPA Font License 1.0，你可随时切换为本机安装的 IPA 原始授权字体（如尚未安装，可前往 <a class="inline-link" href="https://moji.or.jp/ipafont/ipafontdownload/" target="_blank" rel="noopener noreferrer">IPA 字体官方下载页</a> 获取）；该开关对简历全站同步生效。</p>
+          </div>
+        </section>
+      </article>
+
+      <!-- ==================== EN ==================== -->
+      <article class="license-lang" data-license-lang="en" lang="en">
+        <div class="crumb-bar">
+          <nav class="crumb-links" aria-label="Return navigation">
+            <a data-back="home" href="./index.html">Back to home</a>
+            <a data-back="footer" href="./index.html#site-footer">Back to footer</a>
+          </nav>
+          <nav class="section-jumps" aria-label="Section index">
+            <a href="#assets-en"><span class="jump-roman">I</span>Assets</a>
+            <a href="#runtime-en"><span class="jump-roman">II</span>Runtime</a>
+            <a href="#fonts-en"><span class="jump-roman">III</span>Fonts</a>
+          </nav>
+        </div>
+
+        <header class="masthead">
+          <h1>Licences</h1>
+          <p class="lede">Licensing terms for the assets, runtime, and typefaces used by the résumé (<code>me.redheartsecretman.top</code>). All models, decoders, environment maps, and fonts are served from this origin with no third-party CDN dependencies; the Chinese copy is the reference.</p>
+        </header>
+
+        <section class="colophon-section" id="assets-en">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-num">I</span>
+              <h2>Assets</h2>
+            </div>
+            <span class="section-meta">Source code · Résumé · 3D portrait &amp; stickers</span>
+          </div>
+          <ul class="ledger">
+            <li class="ledger-row">
+              <div class="ledger-name">Site source code</div>
+              <div class="ledger-desc">Frontend and build source in <a class="inline-link" href="https://github.com/RedHeartSecretMan/redheartsecretman-resume" target="_blank" rel="noopener noreferrer">RedHeartSecretMan/redheartsecretman-resume</a>.</div>
+              <div class="ledger-license">MIT License</div>
+            </li>
+            <li class="ledger-row">
+              <div class="ledger-name">Personal résumé content</div>
+              <div class="ledger-desc">Career history, project and publication write-ups, and preview imagery authored by Hao Wang; retain attribution when quoted.</div>
+              <div class="ledger-license">© 2026 Hao Wang · All rights reserved</div>
+            </li>
+            <li class="ledger-row">
+              <div class="ledger-name">3D portrait &amp; 16 stickers</div>
+              <div class="ledger-desc"><code>me.glb</code> adapts an open-source base character mesh and camera animation (credited in <code>LICENSE</code> and <code>NOTICE</code>); the sculpted portrait, glasses, and 16 bespoke badges are custom personal works.</div>
+              <div class="ledger-license">Custom work (no MIT redistribution)</div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="colophon-section" id="runtime-en">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-num">II</span>
+              <h2>Runtime</h2>
+            </div>
+            <span class="section-meta">Local WebGL rendering · First-party origin</span>
+          </div>
+          <ul class="ledger">
+            <li class="ledger-row">
+              <div class="ledger-name">Three.js</div>
+              <div class="ledger-desc">WebGL 3D scene rendering, shaders, and animation playback.</div>
+              <div class="ledger-license"><a href="./vendor/THREE-LICENSE.txt" target="_blank" rel="noopener noreferrer">MIT · Full text</a></div>
+            </li>
+            <li class="ledger-row">
+              <div class="ledger-name">Google Draco</div>
+              <div class="ledger-desc">Self-hosted WASM mesh decoder for <code>me.glb</code>.</div>
+              <div class="ledger-license"><a href="https://github.com/google/draco/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a></div>
+            </li>
+            <li class="ledger-row">
+              <div class="ledger-name">React · React DOM</div>
+              <div class="ledger-desc">UI component rendering and interactive state updates.</div>
+              <div class="ledger-license">MIT License</div>
+            </li>
+            <li class="ledger-row">
+              <div class="ledger-name">@react-three/fiber<span class="ledger-sub">drei · postprocessing</span></div>
+              <div class="ledger-desc">React bindings for Three.js, GLTF loading, and SMAA anti-aliasing.</div>
+              <div class="ledger-license">MIT License</div>
+            </li>
+            <li class="ledger-row">
+              <div class="ledger-name">Framer Motion · Zustand</div>
+              <div class="ledger-desc">Scroll transitions and lightweight global state management.</div>
+              <div class="ledger-license">MIT License</div>
+            </li>
+            <li class="ledger-row">
+              <div class="ledger-name">react-markdown<span class="ledger-sub">remark-gfm · rehype-raw</span></div>
+              <div class="ledger-desc">Markdown typesetting for project and publication detail sheets.</div>
+              <div class="ledger-license">MIT License</div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="colophon-section" id="fonts-en">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-num">III</span>
+              <h2>Fonts</h2>
+            </div>
+            <span class="section-meta">Self-hosted WOFF2 · IPA original toggle</span>
+          </div>
+          <ul class="ledger">
+            <li class="ledger-row">
+              <div class="ledger-name">LXGW Neo ZhiSong</div>
+              <div class="ledger-desc">Chinese serif for headings and body copy; résumé-character subset derived from <a class="inline-link" href="https://github.com/lxgw/LxgwNeoZhiSong" target="_blank" rel="noopener noreferrer">LXGW Neo ZhiSong</a>.</div>
+              <div class="ledger-license"><a href="./fonts/LICENSE-LXGWNeoZhiSong.txt" target="_blank" rel="noopener noreferrer">IPA Font License 1.0</a></div>
+            </li>
+            <li class="ledger-row">
+              <div class="ledger-name">STIX Two Text</div>
+              <div class="ledger-desc">Primary Latin, numeral, and italic display serif.</div>
+              <div class="ledger-license"><a href="./fonts/OFL-STIXTwoText.txt" target="_blank" rel="noopener noreferrer">SIL OFL 1.1</a></div>
+            </li>
+          </ul>
+
+          <div class="ipa-panel">
+            <div class="ipa-row">
+              <span class="ipa-status-wrap">
+                <span class="ipa-dot" aria-hidden="true"></span>
+                <span data-font-source-status>Current: bundled LXGW Neo ZhiSong subset</span>
+              </span>
+              <button type="button" class="font-source-toggle" data-font-source-toggle>Switch to local IPA original fonts</button>
+            </div>
+            <p class="ipa-note">LXGW Neo ZhiSong derives from IPAexMincho / IPAmjMincho. Under the IPA Font License 1.0, you may switch back to locally installed IPA original fonts at any time (available free at the <a class="inline-link" href="https://moji.or.jp/ipafont/ipafontdownload/" target="_blank" rel="noopener noreferrer">official IPA font page</a>); this toggle applies across the entire résumé.</p>
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <span>© 2026 WANG HAO · ME.REDHEARTSECRETMAN.TOP</span>
+    </footer>
+
+    <script>
+      (function () {
+        var KEY_LANG = 'landing-language';
+        var KEY_FONT = 'landing-font-source';
+
+        function currentLang() {
+          return document.documentElement.dataset.licenseLang === 'en' ? 'en' : 'zh';
+        }
+        function currentFontMode() {
+          try { return localStorage.getItem(KEY_FONT) === 'ipa' ? 'ipa' : 'bundled'; } catch (e) { return 'bundled'; }
+        }
+        function applyLang(lang) {
+          document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+          document.documentElement.dataset.licenseLang = lang;
+          document.body.dataset.language = lang;
+          document.title = 'RedHeartSecretMan Résumé';
+          var langBtn = document.querySelector('[data-lang-btn]');
+          var siblingLink = document.querySelector('[data-sibling-link]');
+          if (langBtn) {
+            langBtn.textContent = lang === 'zh' ? 'EN' : '中文';
+            langBtn.setAttribute('aria-label', lang === 'zh' ? 'Switch to English' : '切换为中文');
+          }
+          if (siblingLink) siblingLink.textContent = lang === 'zh' ? '主页' : 'Landing';
+          var backs = document.querySelectorAll('a[href^="./index.html"]');
+          for (var i = 0; i < backs.length; i += 1) {
+            var h = backs[i].getAttribute('href') || './index.html';
+            var hashIdx = h.indexOf('#');
+            var hash = hashIdx !== -1 ? h.slice(hashIdx) : '';
+            var base = hashIdx !== -1 ? h.slice(0, hashIdx) : h;
+            backs[i].setAttribute('href', base.split('?')[0] + '?lang=' + lang + hash);
+          }
+          try { localStorage.setItem(KEY_LANG, lang); } catch (e) {}
+          renderFontPanel();
+        }
+        function renderFontPanel() {
+          var mode = currentFontMode();
+          document.documentElement.dataset.fontSource = mode;
+          var panels = document.querySelectorAll('.license-lang');
+          for (var k = 0; k < panels.length; k += 1) {
+            var pl = panels[k].getAttribute('data-license-lang') === 'en' ? 'en' : 'zh';
+            var st = panels[k].querySelector('[data-font-source-status]');
+            var bt = panels[k].querySelector('[data-font-source-toggle]');
+            if (pl === 'zh') {
+              if (st) st.textContent = mode === 'ipa' ? '当前：本机 IPA 原始字体（IPAexMincho / IPAmjMincho）' : '当前：内置霞鹜新致宋子集（LXGW Neo ZhiSong）';
+              if (bt) bt.textContent = mode === 'ipa' ? '切换回内置霞鹜新致宋' : '切换到本机 IPA 原始字体';
+            } else {
+              if (st) st.textContent = mode === 'ipa' ? 'Current: local IPA original fonts (IPAexMincho / IPAmjMincho)' : 'Current: bundled LXGW Neo ZhiSong subset';
+              if (bt) bt.textContent = mode === 'ipa' ? 'Switch back to bundled LXGW Neo ZhiSong' : 'Switch to local IPA original fonts';
+            }
+          }
+        }
+        var langBtn = document.querySelector('[data-lang-btn]');
+        if (langBtn) {
+          langBtn.addEventListener('click', function () {
+            applyLang(currentLang() === 'zh' ? 'en' : 'zh');
+          });
+        }
+        var fBtns = document.querySelectorAll('[data-font-source-toggle]');
+        for (var fb = 0; fb < fBtns.length; fb += 1) {
+          fBtns[fb].addEventListener('click', function () {
+            try { localStorage.setItem(KEY_FONT, currentFontMode() === 'ipa' ? 'bundled' : 'ipa'); } catch (e) {}
+            renderFontPanel();
+          });
+        }
+        applyLang(currentLang());
+      })();
+    </script>
+  </body>
+</html>

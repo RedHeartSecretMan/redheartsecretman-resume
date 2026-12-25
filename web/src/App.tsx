@@ -1,194 +1,221 @@
-import { Suspense, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion'
+import { motion, useScroll, useTransform, useSpring, type MotionValue } from 'framer-motion'
 import * as THREE from 'three'
 import Scene from './scene/Scene'
+import Header from './ui/Header'
+import ChapterRail from './ui/ChapterRail'
 import NoiseOverlay from './ui/NoiseOverlay'
 import Resume from './ui/Resume'
 import Works from './ui/Works'
 import LoadingScreen from './ui/LoadingScreen'
-import { useStore } from './store'
+import { useStore, type Lang } from './store'
+import { finaleExitProgress, glideToChapter, initHomepageScrollUx } from './utils/scrollGlide'
 
-function Backdrop() {
-  // 点击空白处收起详情
-  const setActive = useStore((s) => s.setActive)
-  return (
-    <mesh position={[0, 0, -40]} onClick={() => setActive(null)}>
-      <planeGeometry args={[600, 300]} />
-      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-    </mesh>
-  )
-}
-
-type Lang = 'en' | 'zh'
-
-const COPY = {
+const HERO_COPY: Record<
+  Lang,
+  {
+    titleLead: string
+    titleAccent: string
+    body: string
+    explore: string
+  }> = {
   en: {
-    title: 'About Wang Hao',
-    paragraphs: [
-      "I'm Wang Hao, an AI application test engineer working across model serving, vision systems, and reproducible tooling. I turn complex AI work into systems that can be tested, explained, and shipped — from traffic VLMs and production algorithms to vLLM and CUDA validation at Iluvatar.",
-    ],
+    titleLead: 'WANG HAO',
+    titleAccent: 'Résumé',
+    body: 'I test how large language models run on AI accelerators and build tools to reproduce failures.',
+    explore: 'Explore',
   },
   zh: {
-    title: 'About Wang Hao',
-    paragraphs: [
-      '我是王昊，一名关注模型应用测试、推理系统与视觉算法的 AI 应用工程师。我把复杂的 AI 工作变成可测试、可解释、可交付的系统：从交通多模态大模型与视觉算法，到天数智芯的 vLLM / CUDA 模型应用验证。',
-    ],
+    titleLead: '王昊',
+    titleAccent: 'Résumé',
+    body: '我在天数智芯做 AI 应用测试开发，验证大模型推理服务，也写工具让问题更容易复现。',
+    explore: '浏览',
   },
 }
 
-function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number> }) {
-  const { title, paragraphs } = COPY[lang]
-  const aboutRef = useRef(null)
-  // 触发起点提前：about 顶部位于视口 60% 处即开始（offset[0] 进度 0），到达顶部为进度 1
-  const { scrollYProgress } = useScroll({
-    target: aboutRef,
-    offset: ['start 0.6', 'start start'],
-  })
-  // 透明度在 about 顶部升到约 30vh 时归 0：起点 60%→进度 p 时顶部在 0.6×(1−p)，
-  // 令 =0.3 解得 p=0.5，故 opacity 区间 [0, 0.5]
-  const blur = useTransform(scrollYProgress, [0, 0.5], ['blur(0px)', 'blur(16px)'])
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0])
-  // 视差：标题上升更快、字距随滚动拉开；正文上升慢一点
-  const titleY = useTransform(scrollYProgress, [0, 1], [0, -96])
-  const bodyY = useTransform(scrollYProgress, [0, 1], [0, -52])
-  const titleSpacing = useTransform(scrollYProgress, [0, 1], ['0.01em', '0.42em'])
+function ReadingProgress({ scrollY }: { scrollY: MotionValue<number> }) {
+  const scaleX = useSpring(scrollY, { stiffness: 220, damping: 34, mass: 0.25 })
+  const max = typeof document !== 'undefined' ? Math.max(1, document.documentElement.scrollHeight - window.innerHeight) : 9000
+  const pct = useTransform(scaleX, (v) => Math.min(1, Math.max(0, v / max)))
+  return <motion.div className="reading-progress" style={{ scaleX: pct }} aria-hidden="true" />
+}
+
+function Hero({ lang, scrollY }: { lang: Lang; scrollY: MotionValue<number> }) {
+  const copy = HERO_COPY[lang]
+  // Drive hero blur & fade strictly from root scrollY so scrollY=0 is 100% sharp at every viewport height
+  const blur = useTransform(scrollY, [0, 80, 360], ['blur(0px)', 'blur(0px)', 'blur(12px)'])
+  const opacity = useTransform(scrollY, [0, 90, 340], [1, 1, 0])
+  const titleY = useTransform(scrollY, [0, 420], [0, -64])
+  const bodyY = useTransform(scrollY, [0, 420], [0, -34])
+
   return (
-    <section className="hero">
-      <motion.div
-        className="about"
-        lang={lang}
-        ref={aboutRef}
-        style={{ filter: blur, opacity }}
-      >
-        {/* 入场动画放内层，避免其 fill 锁住 opacity 覆盖外层滚动 opacity */}
+    <section id="hero" className="hero" aria-labelledby="hero-title">
+      <motion.div className="about" lang={lang} style={{ filter: blur, opacity }}>
         <div className="about-intro">
-          <motion.h1 className="about-title" style={{ y: titleY, letterSpacing: titleSpacing }}>
-            {title}
+          <motion.h1 id="hero-title" className="about-title" style={{ y: titleY }}>
+            <span>{copy.titleLead}</span>
+            <span className="about-title-sep" aria-hidden="true">
+              /
+            </span>
+            <em>{copy.titleAccent}</em>
+            <span className="about-title-dot" aria-hidden="true">
+              .
+            </span>
           </motion.h1>
-          {paragraphs.map((p, i) => (
-            <motion.p key={i} className="about-body" style={{ y: bodyY }}>
-              {p}
-            </motion.p>
-          ))}
+
+          <motion.p className="about-body" style={{ y: bodyY }}>
+            {copy.body}
+          </motion.p>
+
+          <motion.div className="hero-cta-row" style={{ y: bodyY }}>
+            <button
+              type="button"
+              className="hero-btn-primary hero-btn-solo"
+              onClick={() => glideToChapter(0)}
+            >
+              <span>{copy.explore}</span>
+            </button>
+          </motion.div>
         </div>
-      </motion.div>
-      <motion.div className="scroll-cue" style={{ opacity: cueOpacity }} aria-hidden="true">
-        <span className="scroll-cue-label">{lang === 'en' ? 'SCROLL' : '向下滚动'}</span>
-        <span className="scroll-cue-track">
-          <span className="scroll-cue-dot" />
-        </span>
       </motion.div>
     </section>
   )
 }
 
-function LangToggle({ lang, onToggle }: { lang: Lang; onToggle: () => void }) {
-  return (
-    <button className="lang-toggle" onClick={onToggle} aria-label="切换语言 / Switch language">
-      {lang === 'en' ? '中文' : 'EN'}
-    </button>
-  )
-}
-
 export default function App() {
-  const [lang, setLang] = useState<Lang>('zh')
+  const lang = useStore((s) => s.lang)
   const { scrollY } = useScroll()
-  // 作品区蒙层：以作品区顶部从视口底进入到视口中部的进度，驱动 3D 渐暗 + 模糊
-  const worksRef = useRef(null)
+  const worksRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
+    document.body.dataset.language = lang
+    document.title = 'RedHeartSecretMan Résumé'
+  }, [lang])
+
+  useEffect(() => {
+    initHomepageScrollUx()
+    try {
+      const qLang = new URLSearchParams(window.location.search).get('lang')
+      if (qLang === 'en' || qLang === 'zh') {
+        useStore.getState().setLang(qLang)
+      }
+    } catch {
+      // ignore invalid query strings
+    }
+    // Restore hash anchor scrolling (e.g. returning from licenses.html to index.html?lang=zh#site-footer)
+    // once React has mounted the target DOM nodes:
+    if (window.location.hash && window.location.hash.length > 1) {
+      const targetId = decodeURIComponent(window.location.hash.slice(1))
+      const scrollToHashTarget = () => {
+        const el = document.getElementById(targetId)
+        if (el) {
+          const y = el.getBoundingClientRect().top + window.scrollY
+          window.scrollTo({ top: y, behavior: 'auto' })
+        }
+      }
+      requestAnimationFrame(() => {
+        requestAnimationFrame(scrollToHashTarget)
+      })
+      const t1 = window.setTimeout(scrollToHashTarget, 320)
+      const t2 = window.setTimeout(scrollToHashTarget, 1100)
+      const cleanupHashTimers = () => {
+        window.clearTimeout(t1)
+        window.clearTimeout(t2)
+      }
+      window.addEventListener('pagehide', cleanupHashTimers, { once: true })
+    }
+    // Apply IPA vs bundled LXGW font-source preference shared with licenses.html & homepage
+    const applyFontPref = () => {
+      try {
+        const ipa = localStorage.getItem('landing-font-source') === 'ipa'
+        document.documentElement.dataset.fontSource = ipa ? 'ipa' : 'bundled'
+      } catch {
+        // ignore storage errors
+      }
+    }
+    applyFontPref()
+    window.addEventListener('focus', applyFontPref)
+    return () => window.removeEventListener('focus', applyFontPref)
+  }, [])
+
   const { scrollYProgress: worksProgress } = useScroll({
     target: worksRef,
     offset: ['start end', 'start center'],
   })
-  const fogBg = useTransform(
-    worksProgress,
-    [0, 1],
-    ['rgba(8, 11, 18, 0)', 'rgba(8, 11, 18, 0.41)'] // 压暗减半（原 0.82）
-  )
-  const fogBlur = useTransform(worksProgress, [0, 1], ['blur(0px)', 'blur(10px)'])
-  // 滚动渐暗：离开首屏后压暗 3D 场景，保证履历文字可读
-  const scrimOpacity = useTransform(scrollY, [0, 520], [0, 0.4])
-  // 首屏滚动提示随之淡出
-  const cueOpacity = useTransform(scrollY, [0, 160], [1, 0])
-  // 首屏底部渐变底色：开始滑动后淡出
-  const heroGradientOpacity = useTransform(scrollY, [0, 240], [1, 0])
-  // 磨砂右轨：进入履历区后淡入（首屏不磨砂）
+
+  const fogBg = useTransform([worksProgress, scrollY], ([w, y]) => {
+    const f = finaleExitProgress(y as number)
+    const fade = 1 - Math.min(1, Math.max(0, (f - 0.02) / 0.34))
+    return `rgba(7, 6, 9, ${(0.58 * (w as number) * fade).toFixed(3)})`
+  })
+  const scrimOpacity = useTransform(scrollY, (y) => {
+    const base = Math.min(1, Math.max(0, y / 480)) * 0.72
+    const f = finaleExitProgress(y)
+    const fade = 1 - Math.min(1, Math.max(0, (f - 0.02) / 0.34))
+    return base * fade
+  })
+  const heroGradientOpacity = useTransform(scrollY, [0, 260], [1, 0])
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800
-  const railOpacity = useTransform(scrollY, [vh * 0.5, vh * 1.1], [0, 1])
-  // 首屏装饰画框/角标：滚动后淡出
-  const heroChromeOpacity = useTransform(scrollY, [0, 280], [1, 0])
+  const railOpacity = useTransform(scrollY, (y) => {
+    const base = Math.min(1, Math.max(0, (y - vh * 0.45) / (vh * 0.6)))
+    const f = finaleExitProgress(y)
+    const fade = 1 - Math.min(1, Math.max(0, (f - 0.02) / 0.32))
+    return base * fade
+  })
 
   return (
     <>
-      {/* 加载遮罩：模型全部加载完成前覆盖全屏，完成后淡出 */}
+      <a className="skip-link" href="#resume">
+        {lang === 'zh' ? '跳转至正文' : 'Skip to content'}
+      </a>
       <LoadingScreen />
+      <Header />
+      <ReadingProgress scrollY={scrollY} />
+      <ChapterRail />
 
-      {/* 固定的 3D 背景 */}
+      {/* Fixed Obsidian Darkroom 3D Stage */}
       <div className="scene-bg">
         <Canvas
           shadows={{ type: THREE.PCFShadowMap }}
           dpr={[1, 1.5]}
           camera={{ position: [0, 5, 19], fov: 39, near: 0.1, far: 500 }}
-          gl={{ antialias: false, stencil: false, depth: true, toneMapping: THREE.ACESFilmicToneMapping }}
+          gl={{
+            antialias: false,
+            stencil: false,
+            depth: true,
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: 1.04,
+          }}
         >
-          <color attach="background" args={['#0a0e16']} />
+          <color attach="background" args={['#070609']} />
           <Suspense fallback={null}>
-            <Backdrop />
             <Scene />
           </Suspense>
         </Canvas>
       </div>
 
-      {/* 滚动渐暗蒙层 */}
-      <motion.div className="scrim" style={{ opacity: scrimOpacity }} aria-hidden="true" />
-
-      {/* 作品区固定蒙层：仅压暗（减半），模糊先注释掉 */}
+      {/* Hero lower feathered contrast scrim for legible serif copy */}
       <motion.div
-        className="stage-fog"
-        style={{ background: fogBg /* , backdropFilter: fogBlur, WebkitBackdropFilter: fogBlur */ }}
-        aria-hidden="true"
-      />
-
-      {/* 固定磨砂右轨（进入履历区淡入） */}
-      <motion.div className="glass-rail" style={{ opacity: railOpacity }} aria-hidden="true" />
-
-      {/* 首屏底部渐变底色，滚动后淡出 —— 暂时注释查看效果 */}
-      {/* <motion.div
         className="hero-gradient"
         style={{ opacity: heroGradientOpacity }}
         aria-hidden="true"
-      /> */}
+      />
 
-      <div className="hero-toolbar">
-        <motion.div className="hero-meta hm-tl" style={{ opacity: heroChromeOpacity }} aria-hidden="true">
-          <span className="hm-name">Wang Hao 王昊</span>
-          <span>AI Systems Engineer</span>
-        </motion.div>
-        <div className="hero-actions">
-          <motion.div className="hero-meta hm-tr" style={{ opacity: heroChromeOpacity }} aria-hidden="true">
-            Portfolio — 2026
-          </motion.div>
-          <LangToggle lang={lang} onToggle={() => setLang((l) => (l === 'en' ? 'zh' : 'en'))} />
-        </div>
-      </div>
+      {/* Right-side darkening scrim fading in cleanly for the Résumé timeline */}
+      <motion.div className="scrim" style={{ opacity: scrimOpacity }} aria-hidden="true" />
 
-      {/* 首屏装饰：发丝内框 + 四角定位标 + 角标元数据（随滚动淡出） */}
-      <motion.div className="hero-chrome" style={{ opacity: heroChromeOpacity }} aria-hidden="true">
-        <div className="hero-frame" />
-        <span className="hero-mark tl">+</span>
-        <span className="hero-mark tr">+</span>
-        <span className="hero-mark bl">+</span>
-        <span className="hero-mark br">+</span>
-        <div className="hero-meta hm-bl">What · Why · How</div>
-        <div className="hero-meta hm-right">Rust · Python · CUDA</div>
-      </motion.div>
+      {/* Works darkroom veil */}
+      <motion.div className="stage-fog" style={{ background: fogBg }} aria-hidden="true" />
 
-      {/* 全屏胶片噪点蒙层（multiply 混合） */}
+      {/* Frosted smoked-obsidian rail behind timeline */}
+      <motion.div className="glass-rail" style={{ opacity: railOpacity }} aria-hidden="true" />
+
       <NoiseOverlay />
 
-      {/* 可滚动内容 */}
       <main className="content">
-        <Hero lang={lang} cueOpacity={cueOpacity} />
+        <Hero lang={lang} scrollY={scrollY} />
         <Resume lang={lang} />
         <Works lang={lang} innerRef={worksRef} />
       </main>

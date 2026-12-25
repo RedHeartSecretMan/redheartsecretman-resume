@@ -1,16 +1,8 @@
-// 作品详情内容规范：每个作品一个 markdown 文件，放在 src/content/works/<slug>.md
-//
-// frontmatter（--- 之间）字段（均可选）：
-//   title   标题（缺省回退列表里的作品名）
-//   banner  顶部 banner 图路径（如 /works/guqin/banner.jpg；缺省用渐变占位）
-//   year    年份
-//   role    角色 / 担当
-//   tags    标签数组：[互动项目, 虎啸奖]
-//   link    外链（“访问作品”按钮）
-// 正文（frontmatter 之后）写 markdown：文字 / 图 ![](...) / 视频 <video src=...>。
-//
-// 资源（图/视频）放到 public/works/ 下，用 /works/... 绝对路径引用。
-// 列表（works.ts 的 item）通过 `slug` 关联到此处的 md；没有 slug 的 item 仍走占位详情。
+// Bilingual work detail loader: reads src/content/works/<slug>.md
+// Supports optional `<!-- lang:en -->` divider and `*En` frontmatter fields
+// so switching between 中文 and EN renders full authentic prose in both languages.
+
+import type { Lang } from '../store'
 
 export interface WorkDoc {
   slug: string
@@ -23,14 +15,27 @@ export interface WorkDoc {
   body: string
 }
 
-// 构建期把全部 md 作为原始字符串内联进来
+interface RawWorkDoc {
+  slug: string
+  title?: string
+  titleEn?: string
+  banner?: string
+  year?: string
+  role?: string
+  roleEn?: string
+  tags?: string[]
+  tagsEn?: string[]
+  link?: string
+  bodyZh: string
+  bodyEn?: string
+}
+
 const files = import.meta.glob('../content/works/*.md', {
   query: '?raw',
   import: 'default',
   eager: true,
 }) as Record<string, string>
 
-// 极简 frontmatter 解析（key: value，数组用 [a, b]）——避免引入依赖 Buffer 的库
 function parseFrontmatter(raw: string): {
   data: Record<string, string | string[]>
   body: string
@@ -57,13 +62,51 @@ function parseFrontmatter(raw: string): {
   return { data, body: m[2].trim() }
 }
 
-const docs: Record<string, WorkDoc> = {}
-for (const path in files) {
-  const slug = path.split('/').pop()!.replace(/\.md$/, '')
-  const { data, body } = parseFrontmatter(files[path])
-  docs[slug] = { slug, ...data, body } as WorkDoc
+const docs: Record<string, RawWorkDoc> = {}
+for (const filePath in files) {
+  const slug = filePath.split('/').pop()!.replace(/\.md$/, '')
+  const { data, body } = parseFrontmatter(files[filePath])
+  const [zhPart, enPart] = body.split(/<!--\s*lang:en\s*-->/i)
+  docs[slug] = {
+    slug,
+    title: data.title as string | undefined,
+    titleEn: data.titleEn as string | undefined,
+    banner: data.banner as string | undefined,
+    year: data.year as string | undefined,
+    role: data.role as string | undefined,
+    roleEn: data.roleEn as string | undefined,
+    tags: data.tags as string[] | undefined,
+    tagsEn: data.tagsEn as string[] | undefined,
+    link: data.link as string | undefined,
+    bodyZh: (zhPart || '').trim(),
+    bodyEn: enPart ? enPart.trim() : undefined,
+  }
 }
 
-export function getWorkDoc(slug?: string): WorkDoc | null {
-  return slug ? docs[slug] || null : null
+export function getWorkDoc(slug?: string, lang: Lang = 'zh'): WorkDoc | null {
+  if (!slug) return null
+  const raw = docs[slug]
+  if (!raw) return null
+  if (lang === 'en') {
+    return {
+      slug: raw.slug,
+      title: raw.titleEn || raw.title,
+      banner: raw.banner,
+      year: raw.year,
+      role: raw.roleEn || raw.role,
+      tags: raw.tagsEn || raw.tags,
+      link: raw.link,
+      body: raw.bodyEn || raw.bodyZh,
+    }
+  }
+  return {
+    slug: raw.slug,
+    title: raw.title,
+    banner: raw.banner,
+    year: raw.year,
+    role: raw.role,
+    tags: raw.tags,
+    link: raw.link,
+    body: raw.bodyZh,
+  }
 }
