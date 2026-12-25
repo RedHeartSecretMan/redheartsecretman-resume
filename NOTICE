@@ -12,7 +12,7 @@ The following are Wang Hao's personal content, (c) 2026 Wang Hao, all rights res
 
 ## Third-party assets
 
-- `web/public/models/me.glb` and `blender/wanghao.blend`: base 3D character rig and camera animation adapted from the MIT-licensed project credited in `LICENSE`; the sculpted clay portrait, rimless glasses, and 16 bespoke die-cut stickers (built via `web/scripts/build-stickers.mjs` and `blender/build_stickers.py`) are custom personal works and are not licensed for MIT redistribution.
+- `web/public/models/me.glb` and `blender/wanghao.blend`: base 3D character rig and camera animation adapted from the MIT-licensed project credited in `LICENSE`; the sculpted clay portrait, rimless glasses, and 18 bespoke die-cut stickers (built via `web/scripts/build-stickers.mjs` and `blender/build_stickers.py`) are custom personal works and are not licensed for MIT redistribution.
 - `web/public/fonts/`: LXGW Neo ZhiSong subset (IPA Font License 1.0, see `LICENSE-LXGWNeoZhiSong.txt`) and STIX Two Text (SIL Open Font License 1.1, see `OFL-STIXTwoText.txt`).
 - `web/public/draco/`: Google Draco mesh compression decoder and WASM wrapper (Apache License 2.0).
 - Runtime libraries: Three.js (`web/public/vendor/THREE-LICENSE.txt`), React, `@react-three/fiber`, `@react-three/drei`, `@react-three/postprocessing`, Framer Motion, Zustand, `react-markdown`, `remark-gfm`, `rehype-raw` (all MIT).

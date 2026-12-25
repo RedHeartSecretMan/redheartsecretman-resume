@@ -54,303 +54,319 @@ function PlateFrame({
   )
 }
 
-// Restrained, gallery-grade minimalist darkroom emblems for the 4 Works collections.
-// All 4 plates share the exact luminous hairline-and-light-table craft of the optics plate:
-// crisp 1.0-1.8px strokes, zero chunky boxes or UI icons, soft darkroom radial glow, and
-// strictly 5 archival inks (#faf5ec ivory, #f0a888 terracotta, #e6493b vermilion,
+// Bespoke gallery-grade copperplate / darkroom technical emblems for the 4 Works collections.
+// Each plate carries its own domain-authentic geometry and negative-space composition (zero
+// copy-pasted radial glow blobs), unified solely by crisp 0.75-1.8px hairlines and the
+// portfolio's 5 archival inks (#faf5ec ivory, #f0a888 terracotta, #e6493b vermilion,
 // #ccb184 archival gold, #6d86bc slate indigo).
 export function SectionSchematic({ id }: { id: WorkSection['id'] }) {
   if (id === 'inference') {
-    // Active KV page coordinates & ink tiers on a 4×4 architectural wireframe lattice
-    const activeCells: { col: number; row: number; stroke: string; fill: string; fillOp: number; core?: boolean }[] = [
-      { col: 0, row: 0, stroke: '#e6493b', fill: '#e6493b', fillOp: 0.24, core: true },
-      { col: 1, row: 0, stroke: '#f0a888', fill: '#f0a888', fillOp: 0.11 },
-      { col: 2, row: 0, stroke: '#faf5ec', fill: '#faf5ec', fillOp: 0.08 },
-      { col: 0, row: 1, stroke: '#f0a888', fill: '#f0a888', fillOp: 0.10 },
-      { col: 1, row: 1, stroke: '#e6493b', fill: '#e6493b', fillOp: 0.22, core: true },
-      { col: 2, row: 1, stroke: '#ccb184', fill: '#ccb184', fillOp: 0.10 },
-      { col: 3, row: 1, stroke: '#6d86bc', fill: '#6d86bc', fillOp: 0.11 },
-      { col: 1, row: 2, stroke: '#faf5ec', fill: '#faf5ec', fillOp: 0.09 },
-      { col: 2, row: 2, stroke: '#e6493b', fill: '#e6493b', fillOp: 0.20, core: true },
-      { col: 3, row: 2, stroke: '#f0a888', fill: '#f0a888', fillOp: 0.09 },
-      { col: 2, row: 3, stroke: '#6d86bc', fill: '#6d86bc', fillOp: 0.10 },
+    // 01 · Inference & Cluster Serving:
+    // 8× A100 SXM4 NVSwitch 2×4 parallel die lattice + stepped 262K / 524K / 1M context ruler.
+    const gpuCells: { col: number; row: number; stroke: string; fill?: string; fillOp?: number; active?: boolean }[] = [
+      { col: 0, row: 0, stroke: '#e6493b', fill: '#e6493b', fillOp: 0.16, active: true },
+      { col: 1, row: 0, stroke: '#f0a888', fill: '#f0a888', fillOp: 0.08 },
+      { col: 2, row: 0, stroke: 'rgba(243,237,226,0.44)' },
+      { col: 3, row: 0, stroke: '#6d86bc', fill: '#6d86bc', fillOp: 0.09 },
+      { col: 0, row: 1, stroke: '#ccb184', fill: '#ccb184', fillOp: 0.08 },
+      { col: 1, row: 1, stroke: '#e6493b', fill: '#e6493b', fillOp: 0.16, active: true },
+      { col: 2, row: 1, stroke: '#f0a888', fill: '#f0a888', fillOp: 0.08 },
+      { col: 3, row: 1, stroke: '#e6493b', fill: '#e6493b', fillOp: 0.14, active: true },
     ]
-    const ticks = [
-      { x: 16, y: 80 },
-      { x: 34, y: 74 },
-      { x: 52, y: 65 },
-      { x: 70, y: 53 },
-      { x: 88, y: 39 },
-      { x: 106, y: 24 },
-      { x: 124, y: 11 },
-    ]
+    const rulerTicks = [0, 14, 28, 42, 56, 70, 84, 98, 112, 126]
     return (
       <PlateFrame
         defs={
           <>
-            <radialGradient id="sec-inf-glow" cx="31%" cy="50%" r="42%">
-              <stop offset="0%" stopColor="#e6493b" stopOpacity="0.28" />
-              <stop offset="46%" stopColor="#f0a888" stopOpacity="0.11" />
-              <stop offset="78%" stopColor="#485d8e" stopOpacity="0.10" />
-              <stop offset="100%" stopColor="#0d0c12" stopOpacity="0" />
-            </radialGradient>
-            <linearGradient id="sec-inf-arc" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0%" stopColor="#faf5ec" stopOpacity="0.22" />
-              <stop offset="55%" stopColor="#faf5ec" stopOpacity="0.92" />
-              <stop offset="100%" stopColor="#e6493b" stopOpacity="1" />
+            <linearGradient id="sec-inf-bus-in" gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="54" y2="0">
+              <stop offset="0%" stopColor="#faf5ec" stopOpacity="0" />
+              <stop offset="100%" stopColor="#faf5ec" stopOpacity="0.45" />
             </linearGradient>
-            <linearGradient id="sec-inf-drop" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#f0a888" stopOpacity="0.34" />
-              <stop offset="100%" stopColor="#f0a888" stopOpacity="0" />
+            <linearGradient id="sec-inf-curve" gradientUnits="userSpaceOnUse" x1="210" y1="124" x2="340" y2="38">
+              <stop offset="0%" stopColor="#6d86bc" stopOpacity="0.65" />
+              <stop offset="58%" stopColor="#f0a888" stopOpacity="0.92" />
+              <stop offset="100%" stopColor="#e6493b" stopOpacity="1" />
             </linearGradient>
           </>
         }
       >
-        <rect x="0" y="0" width="360" height="170" fill="url(#sec-inf-glow)" />
-
-        {/* Left: Precision luminous 4×4 Paged-KV glass lattice */}
-        <g transform="translate(52, 37)">
-          {/* Outer delicate crosshair axes extending slightly past lattice */}
-          <line x1="-10" y1="48" x2="106" y2="48" stroke="rgba(243,237,226,0.10)" strokeDasharray="3 4" />
-          <line x1="48" y1="-10" x2="48" y2="106" stroke="rgba(243,237,226,0.10)" strokeDasharray="3 4" />
-          {/* Base 4×4 wireframe cells */}
-          {[0, 1, 2, 3].map((row) =>
-            [0, 1, 2, 3].map((col) => (
-              <rect
-                key={`${row}-${col}`}
-                x={col * 24 + 2}
-                y={row * 24 + 2}
-                width="20"
-                height="20"
-                rx="2.5"
-                stroke="rgba(243,237,226,0.14)"
-                strokeWidth="0.85"
-              />
-            ))
-          )}
-          {/* Active luminous KV pages (translucent tinted glass + crisp 1.1px outline) */}
-          {activeCells.map((c, i) => (
-            <g key={i} transform={`translate(${c.col * 24 + 2}, ${c.row * 24 + 2})`}>
-              <rect
-                width="20"
-                height="20"
-                rx="2.5"
-                fill={c.fill}
-                fillOpacity={c.fillOp}
-                stroke={c.stroke}
-                strokeOpacity={c.core ? 0.95 : 0.62}
-                strokeWidth={c.core ? 1.25 : 1}
-              />
-              {c.core && <circle cx="10" cy="10" r="1.8" fill="#faf5ec" />}
-            </g>
-          ))}
-          {/* Diagonal tensor-parallel resonance link across the 3 vermilion cores */}
-          <line
-            x1="12"
-            y1="12"
-            x2="60"
-            y2="60"
-            stroke="#faf5ec"
-            strokeOpacity="0.28"
-            strokeWidth="0.85"
-            strokeDasharray="2 3"
-          />
+        {/* Subtle blueprint registration corners */}
+        <g stroke="rgba(243,237,226,0.16)" strokeWidth="0.85">
+          <path d="M 16 26 V 18 H 24" />
+          <path d="M 336 18 H 344 V 26" />
+          <path d="M 16 144 V 152 H 24" />
+          <path d="M 336 152 H 344 V 144" />
         </g>
 
-        {/* Right: Multi-curve asymptotic decode caustic envelope */}
-        <g transform="translate(194, 40)">
-          <line x1="0" y1="88" x2="140" y2="88" stroke="rgba(243,237,226,0.18)" strokeWidth="0.85" />
-          <line x1="0" y1="48" x2="140" y2="48" stroke="rgba(243,237,226,0.07)" strokeDasharray="3 5" />
-          {/* Feather-thin vertical sampling hairlines under the primary curve */}
-          {ticks.map((pt, i) => (
+        {/* Left incoming 4-lane token stream into 2×4 A100 matrix */}
+        <g stroke="url(#sec-inf-bus-in)" strokeWidth="1">
+          <line x1="14" y1="62" x2="52" y2="62" />
+          <line x1="14" y1="74" x2="52" y2="74" />
+          <line x1="14" y1="96" x2="52" y2="96" />
+          <line x1="14" y1="108" x2="52" y2="108" />
+        </g>
+
+        {/* 2×4 A100 SXM4 / NVSwitch die lattice */}
+        <g transform="translate(56, 48)">
+          {/* Horizontal TP4 bus rails */}
+          <line x1="-6" y1="16" x2="128" y2="16" stroke="rgba(243,237,226,0.14)" strokeWidth="0.85" />
+          <line x1="-6" y1="58" x2="128" y2="58" stroke="rgba(243,237,226,0.14)" strokeWidth="0.85" />
+          {/* NVSwitch cross-fabric diagonal links between DP0 and DP1 */}
+          <g stroke="rgba(240,168,136,0.24)" strokeWidth="0.85">
+            <line x1="14" y1="30" x2="46" y2="44" />
+            <line x1="46" y1="30" x2="14" y2="44" />
+            <line x1="46" y1="30" x2="78" y2="44" />
+            <line x1="78" y1="30" x2="46" y2="44" />
+            <line x1="78" y1="30" x2="110" y2="44" />
+            <line x1="110" y1="30" x2="78" y2="44" />
+          </g>
+          {/* 8 precision GPU die frames */}
+          {gpuCells.map((c, idx) => (
+            <g key={idx} transform={`translate(${c.col * 32 + 2}, ${c.row * 42 + 4})`}>
+              <rect
+                width="24"
+                height="24"
+                rx="2.5"
+                fill={c.fill ?? '#0f0e15'}
+                fillOpacity={c.fillOp ?? 0.85}
+                stroke={c.stroke}
+                strokeWidth={c.active ? 1.2 : 0.95}
+              />
+              <rect
+                x="5"
+                y="5"
+                width="14"
+                height="14"
+                rx="1"
+                stroke={c.stroke}
+                strokeOpacity="0.32"
+                strokeWidth="0.7"
+              />
+              {c.active && <circle cx="12" cy="12" r="1.9" fill="#faf5ec" />}
+            </g>
+          ))}
+        </g>
+
+        {/* Inter-stage collector bridge */}
+        <line x1="184" y1="85" x2="206" y2="85" stroke="rgba(243,237,226,0.26)" strokeDasharray="2.5 3.5" strokeWidth="1" />
+
+        {/* Right: Stepped context-horizon envelope (262K / 524K / 1M cadence) */}
+        <g transform="translate(210, 36)">
+          <line x1="0" y1="92" x2="128" y2="92" stroke="rgba(243,237,226,0.22)" strokeWidth="0.9" />
+          {rulerTicks.map((tx, i) => (
             <line
-              key={i}
-              x1={pt.x}
-              y1={pt.y}
-              x2={pt.x}
-              y2="88"
-              stroke="url(#sec-inf-drop)"
-              strokeWidth="0.9"
+              key={tx}
+              x1={tx}
+              y1="92"
+              x2={tx}
+              y2={i % 3 === 0 ? '98' : '95'}
+              stroke="rgba(243,237,226,0.26)"
+              strokeWidth="0.8"
             />
           ))}
-          {/* Secondary harmonic curves (slate-indigo + terracotta) */}
+          {/* Three stepped KV-context strata hairlines */}
           <path
-            d="M 4 86 C 46 84, 88 70, 128 38"
-            stroke="#6d86bc"
-            strokeOpacity="0.62"
-            strokeWidth="1.1"
+            d="M 4 84 H 38 V 68 H 82 V 46 H 124"
+            stroke="rgba(243,237,226,0.26)"
+            strokeWidth="0.95"
+            strokeDasharray="3 3"
+          />
+          {/* Vertical drop guides at each tier transition */}
+          <line x1="38" y1="68" x2="38" y2="92" stroke="rgba(109,134,188,0.34)" strokeWidth="0.85" />
+          <line x1="82" y1="46" x2="82" y2="92" stroke="rgba(240,168,136,0.38)" strokeWidth="0.85" />
+          <line x1="124" y1="12" x2="124" y2="92" stroke="rgba(230,73,59,0.42)" strokeWidth="0.9" />
+          {/* Continuous throughput ascent trajectory */}
+          <path
+            d="M 4 88 C 40 84, 78 58, 124 12"
+            stroke="url(#sec-inf-curve)"
+            strokeWidth="1.6"
             strokeLinecap="round"
           />
-          <path
-            d="M 4 85 C 44 80, 86 58, 128 20"
-            stroke="#f0a888"
-            strokeOpacity="0.72"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-          />
-          {/* Primary ivory-to-vermilion trajectory */}
-          <path
-            d="M 4 84 C 42 76, 84 44, 128 8"
-            stroke="url(#sec-inf-arc)"
-            strokeWidth="1.65"
-            strokeLinecap="round"
-          />
-          {/* Focused convergence crest */}
-          <circle cx="128" cy="8" r="10" stroke="#e6493b" strokeOpacity="0.24" strokeWidth="0.9" />
-          <circle cx="128" cy="8" r="5" fill="#e6493b" fillOpacity="0.22" stroke="#e6493b" strokeWidth="1.15" />
-          <circle cx="128" cy="8" r="1.8" fill="#faf5ec" />
+          <circle cx="38" cy="77" r="2.2" fill="#0d0c12" stroke="#6d86bc" strokeWidth="1.15" />
+          <circle cx="82" cy="52" r="2.4" fill="#0d0c12" stroke="#f0a888" strokeWidth="1.2" />
+          <circle cx="124" cy="12" r="5" fill="none" stroke="#e6493b" strokeWidth="1.15" />
+          <circle cx="124" cy="12" r="1.9" fill="#faf5ec" />
         </g>
       </PlateFrame>
     )
   }
 
   if (id === 'agents') {
+    // 02 · Agent Workflows & Harness:
+    // Asymmetric multi-track Git DAG crossing a vertical verification meridian into a sealed merge node.
     return (
       <PlateFrame
         defs={
-          <>
-            <radialGradient id="sec-agt-glow" cx="63%" cy="50%" r="42%">
-              <stop offset="0%" stopColor="#e6493b" stopOpacity="0.30" />
-              <stop offset="46%" stopColor="#f0a888" stopOpacity="0.12" />
-              <stop offset="78%" stopColor="#485d8e" stopOpacity="0.10" />
-              <stop offset="100%" stopColor="#0d0c12" stopOpacity="0" />
-            </radialGradient>
-            <linearGradient id="sec-agt-beam" gradientUnits="userSpaceOnUse" x1="251" y1="85" x2="338" y2="85">
-              <stop offset="0%" stopColor="#faf5ec" stopOpacity="1" />
-              <stop offset="68%" stopColor="#faf5ec" stopOpacity="0.88" />
-              <stop offset="100%" stopColor="#faf5ec" stopOpacity="0" />
-            </linearGradient>
-          </>
+          <linearGradient id="sec-agt-trunk" gradientUnits="userSpaceOnUse" x1="268" y1="85" x2="344" y2="85">
+            <stop offset="0%" stopColor="#faf5ec" stopOpacity="0.95" />
+            <stop offset="62%" stopColor="#faf5ec" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#faf5ec" stopOpacity="0" />
+          </linearGradient>
         }
       >
-        <rect x="0" y="0" width="360" height="170" fill="url(#sec-agt-glow)" />
+        {/* Horizontal datum & vertical verification meridian */}
+        <line x1="22" y1="85" x2="344" y2="85" stroke="rgba(243,237,226,0.08)" strokeDasharray="3 5" />
+        <g stroke="rgba(243,237,226,0.20)" strokeWidth="0.85">
+          <line x1="254" y1="22" x2="254" y2="148" strokeDasharray="2.5 4" />
+          <line x1="248" y1="22" x2="260" y2="22" />
+          <line x1="248" y1="148" x2="260" y2="148" />
+        </g>
 
-        {/* Delicate optical axis */}
-        <line x1="28" y1="85" x2="338" y2="85" stroke="rgba(243,237,226,0.09)" strokeDasharray="3 5" />
-
-        {/* Left -> Center: 4 interwoven archival filaments fanning & converging cleanly into the gate */}
+        {/* Staggered parallel ticket-agent DAG tracks */}
         <g fill="none" strokeLinecap="round">
-          <path d="M 60 85 C 94 85, 108 38, 148 38 C 186 38, 198 73, 224 81" stroke="#e6493b" strokeOpacity="0.84" strokeWidth="1.35" />
-          <path d="M 60 85 C 94 85, 108 62, 148 62 C 186 62, 198 80, 224 84" stroke="#f0a888" strokeOpacity="0.82" strokeWidth="1.25" />
-          <path d="M 60 85 C 94 85, 108 108, 148 108 C 186 108, 198 90, 224 86" stroke="#ccb184" strokeOpacity="0.78" strokeWidth="1.25" />
-          <path d="M 60 85 C 94 85, 108 132, 148 132 C 186 132, 198 97, 224 89" stroke="#6d86bc" strokeOpacity="0.82" strokeWidth="1.35" />
-        </g>
-
-        {/* Origin focus lens */}
-        <g transform="translate(52, 85)">
-          <circle r="15" stroke="rgba(243,237,226,0.16)" strokeWidth="0.85" strokeDasharray="2.5 3.5" />
-          <circle r="7.5" fill="#100f17" stroke="#faf5ec" strokeOpacity="0.86" strokeWidth="1.25" />
-          <circle r="2.2" fill="#faf5ec" />
-        </g>
-
-        {/* Minimalist transit rings along the 4 agent filaments (zero boxy UI cards) */}
-        <circle cx="148" cy="38" r="4.2" fill="#100f17" stroke="#e6493b" strokeWidth="1.2" />
-        <circle cx="148" cy="62" r="3.2" fill="#100f17" stroke="#f0a888" strokeWidth="1.15" />
-        <circle cx="148" cy="108" r="3.2" fill="#100f17" stroke="#ccb184" strokeWidth="1.15" />
-        <circle cx="148" cy="132" r="4.2" fill="#100f17" stroke="#6d86bc" strokeWidth="1.2" />
-
-        {/* Architectural double-diamond glass aperture gate (mirroring optics prism restraint) */}
-        <g transform="translate(236, 85)">
-          <line x1="0" y1="-36" x2="0" y2="36" stroke="rgba(243,237,226,0.12)" strokeDasharray="2.5 3.5" />
-          <polygon
-            points="0,-24 24,0 0,24 -24,0"
-            fill="none"
-            stroke="rgba(243,237,226,0.22)"
-            strokeWidth="0.95"
-          />
-          <polygon
-            points="0,-14 14,0 0,14 -14,0"
-            fill="#14131d"
-            fillOpacity="0.78"
-            stroke="#faf5ec"
+          {/* Upper terracotta branch (two sequential tickets) */}
+          <path
+            d="M 48 85 C 76 85, 80 42, 112 42 L 188 42 C 216 42, 224 76, 244 82"
+            stroke="#f0a888"
+            strokeOpacity="0.86"
             strokeWidth="1.35"
-            strokeLinejoin="round"
           />
-          <polygon
-            points="0,-7 7,0 0,7 -7,0"
-            fill="#e6493b"
-            fillOpacity="0.30"
+          {/* Primary ivory main trunk with a bounded rework sub-loop */}
+          <path d="M 48 85 L 244 85" stroke="#faf5ec" strokeOpacity="0.72" strokeWidth="1.3" />
+          <path
+            d="M 122 85 C 134 85, 138 64, 156 64 C 174 64, 178 85, 190 85"
             stroke="#e6493b"
-            strokeWidth="1.1"
+            strokeOpacity="0.88"
+            strokeWidth="1.2"
           />
+          {/* Lower slate-indigo branch + gold dependency cross-arc */}
+          <path
+            d="M 48 85 C 78 85, 86 126, 126 126 L 198 126 C 222 126, 228 94, 244 88"
+            stroke="#6d86bc"
+            strokeOpacity="0.84"
+            strokeWidth="1.35"
+          />
+          <path
+            d="M 118 42 C 134 42, 134 126, 154 126"
+            stroke="#ccb184"
+            strokeOpacity="0.48"
+            strokeWidth="0.95"
+            strokeDasharray="2.5 3.5"
+          />
+        </g>
+
+        {/* Root spec commit node */}
+        <g transform="translate(42, 85)">
+          <circle r="11" stroke="rgba(243,237,226,0.18)" strokeWidth="0.85" />
+          <circle r="5.5" fill="#0d0c12" stroke="#faf5ec" strokeWidth="1.35" />
           <circle r="1.8" fill="#faf5ec" />
         </g>
 
-        {/* Unified coherent output beam fading organically into the darkroom */}
-        <line x1="251" y1="85" x2="338" y2="85" stroke="url(#sec-agt-beam)" strokeWidth="1.9" strokeLinecap="round" />
-        <circle cx="292" cy="85" r="8" stroke="#f0a888" strokeOpacity="0.34" strokeWidth="0.95" />
-        <circle cx="292" cy="85" r="14" stroke="rgba(243,237,226,0.14)" strokeWidth="0.8" strokeDasharray="2 3.5" />
-        <circle cx="292" cy="85" r="2.2" fill="#faf5ec" />
+        {/* Staggered isolated ticket-agent nodes */}
+        <circle cx="118" cy="42" r="4.2" fill="#0d0c12" stroke="#f0a888" strokeWidth="1.3" />
+        <circle cx="182" cy="42" r="3.4" fill="#0d0c12" stroke="#f0a888" strokeWidth="1.2" />
+        <circle cx="156" cy="64" r="3.2" fill="#0d0c12" stroke="#e6493b" strokeWidth="1.25" />
+        <circle cx="154" cy="126" r="3.8" fill="#0d0c12" stroke="#ccb184" strokeWidth="1.25" />
+        <circle cx="198" cy="126" r="4.2" fill="#0d0c12" stroke="#6d86bc" strokeWidth="1.3" />
+
+        {/* Architectural verification gate on the meridian (zero blurred glow) */}
+        <g transform="translate(254, 85)">
+          <polygon
+            points="0,-16 16,0 0,16 -16,0"
+            fill="#0e0d14"
+            stroke="#faf5ec"
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+          <polygon
+            points="0,-8 8,0 0,8 -8,0"
+            fill="#e6493b"
+            fillOpacity="0.22"
+            stroke="#e6493b"
+            strokeWidth="1.1"
+          />
+          <circle r="1.9" fill="#faf5ec" />
+        </g>
+
+        {/* Clean accepted output trunk */}
+        <line x1="270" y1="85" x2="344" y2="85" stroke="url(#sec-agt-trunk)" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="304" cy="85" r="3.6" fill="#0d0c12" stroke="#f0a888" strokeWidth="1.15" />
       </PlateFrame>
     )
   }
 
   if (id === 'optics') {
+    // 03 · Computational Optics:
+    // Clean darkroom optical bench — Zernike wavefront contours + faceted crown-glass prism + 4 spectral rays.
+    const benchTicks = [32, 56, 80, 104, 128, 152, 176, 200, 224, 248, 272, 296, 320]
+    const speckles: [number, number, number][] = [
+      [-40, -28, 1.3], [-24, -40, 1.0], [34, -30, 1.4], [42, -12, 1.1],
+      [-42, 22, 1.1], [-22, 38, 1.4], [28, 34, 1.2], [44, 16, 0.95],
+    ]
     return (
       <PlateFrame
         defs={
           <>
-            <radialGradient id="sec-opt-halo" cx="33%" cy="50%" r="40%">
-              <stop offset="0%" stopColor="#e6493b" stopOpacity="0.38" />
-              <stop offset="44%" stopColor="#f0a888" stopOpacity="0.16" />
-              <stop offset="76%" stopColor="#485d8e" stopOpacity="0.12" />
-              <stop offset="100%" stopColor="#0d0c12" stopOpacity="0" />
-            </radialGradient>
-            <linearGradient id="sec-opt-fade" x1="0" y1="0" x2="1" y2="0">
+            <linearGradient id="sec-opt-glass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#faf5ec" stopOpacity="0.16" />
+              <stop offset="52%" stopColor="#6d86bc" stopOpacity="0.06" />
+              <stop offset="100%" stopColor="#0d0c12" stopOpacity="0.25" />
+            </linearGradient>
+            <linearGradient id="sec-opt-fade" gradientUnits="userSpaceOnUse" x1="258" y1="0" x2="346" y2="0">
               <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
-              <stop offset="78%" stopColor="#ffffff" stopOpacity="0.88" />
+              <stop offset="76%" stopColor="#ffffff" stopOpacity="0.88" />
               <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
             </linearGradient>
             <mask id="sec-opt-ray-mask">
-              <rect x="260" y="30" width="90" height="110" fill="url(#sec-opt-fade)" />
+              <rect x="256" y="24" width="92" height="114" fill="url(#sec-opt-fade)" />
             </mask>
           </>
         }
       >
-        <rect x="0" y="0" width="360" height="170" fill="url(#sec-opt-halo)" />
+        {/* Bottom optical-bench vernier scale rail */}
+        <g stroke="rgba(243,237,226,0.18)" strokeWidth="0.85">
+          <line x1="24" y1="144" x2="336" y2="144" />
+          {benchTicks.map((x, i) => (
+            <line key={x} x1={x} y1="144" x2={x} y2={i % 3 === 0 ? '138' : '141'} />
+          ))}
+        </g>
 
-        {/* Left: Nested off-center Zernike wavefront phase ellipses */}
-        <g transform="translate(106, 85)">
-          <line x1="-56" y1="0" x2="56" y2="0" stroke="rgba(243,237,226,0.12)" strokeDasharray="3 4" />
-          <line x1="0" y1="-56" x2="0" y2="56" stroke="rgba(243,237,226,0.12)" strokeDasharray="3 4" />
-          <circle r="47" stroke="rgba(243,237,226,0.22)" strokeWidth="1" />
-          <ellipse cx="-5" cy="-4" rx="35" ry="30" stroke="rgba(240,168,136,0.62)" strokeWidth="1.2" />
-          <ellipse cx="-8" cy="-6" rx="22" ry="18" stroke="#faf5ec" strokeOpacity="0.78" strokeWidth="1.2" />
-          <ellipse cx="-10" cy="-7" rx="10" ry="8" stroke="#e6493b" strokeWidth="1.5" />
+        {/* Left: Crisp Zernike wavefront phase contours + peripheral scattering speckles */}
+        <g transform="translate(94, 78)">
+          <line x1="-54" y1="0" x2="54" y2="0" stroke="rgba(243,237,226,0.11)" strokeDasharray="3 4" />
+          <line x1="0" y1="-50" x2="0" y2="50" stroke="rgba(243,237,226,0.11)" strokeDasharray="3 4" />
+          {speckles.map(([sx, sy, sr], idx) => (
+            <circle key={idx} cx={sx} cy={sy} r={sr} fill={idx % 3 === 0 ? '#f0a888' : '#faf5ec'} fillOpacity="0.45" />
+          ))}
+          <circle r="44" stroke="rgba(243,237,226,0.22)" strokeWidth="0.95" />
+          <ellipse cx="-5" cy="-4" rx="33" ry="28" stroke="rgba(240,168,136,0.68)" strokeWidth="1.15" />
+          <ellipse cx="-8" cy="-6" rx="21" ry="17" stroke="#faf5ec" strokeOpacity="0.82" strokeWidth="1.2" />
+          <ellipse cx="-10" cy="-7" rx="9.5" ry="7.5" stroke="#e6493b" strokeWidth="1.45" />
           <circle cx="-11" cy="-7.5" r="1.8" fill="#faf5ec" />
         </g>
 
-        {/* Right: Minimalist crystal prism refracting into 4 archival folio spectral rays */}
-        <g transform="translate(194, 34)">
-          <line x1="4" y1="58" x2="48" y2="48" stroke="#faf5ec" strokeWidth="1.9" strokeLinecap="round" />
-          <g mask="url(#sec-opt-ray-mask)" transform="translate(-194, -34)">
-            <line x1="278" y1="78" x2="344" y2="56" stroke="#e6493b" strokeWidth="2.1" strokeLinecap="round" />
-            <line x1="281" y1="83" x2="344" y2="71" stroke="#f0a888" strokeWidth="2.1" strokeLinecap="round" />
-            <line x1="284" y1="88" x2="344" y2="86" stroke="#ccb184" strokeWidth="2.1" strokeLinecap="round" />
-            <line x1="287" y1="93" x2="344" y2="101" stroke="#6d86bc" strokeWidth="2.1" strokeLinecap="round" />
+        {/* Right: Collimated beam -> faceted crown-glass prism -> 4 archival spectral dispersion rays */}
+        <g>
+          <line x1="166" y1="88" x2="214" y2="78" stroke="#faf5ec" strokeWidth="1.85" strokeLinecap="round" />
+          {/* Internal refracted caustic strictly inside prism */}
+          <polygon points="214,78 249,70 256,84" fill="#faf5ec" fillOpacity="0.10" />
+          <g mask="url(#sec-opt-ray-mask)">
+            <line x1="248" y1="70" x2="344" y2="46" stroke="#e6493b" strokeWidth="1.95" strokeLinecap="round" />
+            <line x1="251" y1="75" x2="344" y2="63" stroke="#f0a888" strokeWidth="1.95" strokeLinecap="round" />
+            <line x1="254" y1="80" x2="344" y2="80" stroke="#ccb184" strokeWidth="1.95" strokeLinecap="round" />
+            <line x1="257" y1="85" x2="344" y2="97" stroke="#6d86bc" strokeWidth="1.95" strokeLinecap="round" />
           </g>
           <polygon
-            points="72,20 103,78 41,78"
-            fill="#14131d"
-            fillOpacity="0.72"
+            points="236,36 272,110 200,110"
+            fill="url(#sec-opt-glass)"
             stroke="#faf5ec"
-            strokeWidth="1.45"
+            strokeWidth="1.4"
             strokeLinejoin="round"
           />
-          <line x1="70" y1="27" x2="49" y2="70" stroke="#faf5ec" strokeOpacity="0.22" strokeWidth="0.9" strokeLinecap="round" />
+          <line x1="234" y1="45" x2="210" y2="101" stroke="#faf5ec" strokeOpacity="0.26" strokeWidth="0.9" strokeLinecap="round" />
         </g>
       </PlateFrame>
     )
   }
 
-  // Mathematically exact Gaussian-windowed harmonic wavepacket (sampled smoothly so
-  // curves stay 100% symmetric and fluid — zero wobbly hand-plotted Beziers).
+  // 04 · Network & Media Tooling:
+  // Split-band instrumentation plate — upper geodesic exit-IP routing arcs + lower Whisper waveform & subtitle track.
   const buildWave = (amp: number, freq: number, phase: number, sigma: number) => {
     const pts: string[] = []
-    const steps = 72
-    const x0 = 182
-    const w = 156
-    const y0 = 85
+    const steps = 84
+    const x0 = 26
+    const w = 308
+    const y0 = 114
     for (let i = 0; i <= steps; i++) {
       const u = i / steps
       const d = (u - 0.5) / sigma
@@ -362,108 +378,80 @@ export function SectionSchematic({ id }: { id: WorkSection['id'] }) {
     return pts.join(' ')
   }
 
-  // Exact parametric point on an ellipse rotated by angleDeg around (0,0)
-  const orbitPt = (rx: number, ry: number, angleDeg: number, thetaDeg: number): [number, number] => {
-    const a = (angleDeg * Math.PI) / 180
-    const t = (thetaDeg * Math.PI) / 180
-    const ex = rx * Math.cos(t)
-    const ey = ry * Math.sin(t)
-    return [ex * Math.cos(a) - ey * Math.sin(a), ex * Math.sin(a) + ey * Math.cos(a)]
-  }
-
-  const orbNodes: { pt: [number, number]; col: string }[] = [
-    { pt: orbitPt(46, 17, -28, -24), col: '#f0a888' },
-    { pt: orbitPt(46, 17, -28, 152), col: '#6d86bc' },
-    { pt: orbitPt(46, 17, 28, 36), col: '#faf5ec' },
-    { pt: orbitPt(46, 17, 28, 212), col: '#ccb184' },
+  const relayNodes = [
+    { x: 42, col: '#faf5ec' },
+    { x: 112, col: '#6d86bc' },
+    { x: 184, col: '#f0a888' },
+    { x: 256, col: '#ccb184' },
+    { x: 318, col: '#e6493b' },
+  ]
+  const subSegments = [
+    { x: 38, w: 56, stroke: 'rgba(243,237,226,0.34)', fill: 'rgba(243,237,226,0.06)' },
+    { x: 104, w: 82, stroke: '#f0a888', fill: 'rgba(240,168,136,0.12)' },
+    { x: 196, w: 68, stroke: '#ccb184', fill: 'rgba(204,177,132,0.10)' },
+    { x: 274, w: 48, stroke: 'rgba(109,134,188,0.55)', fill: 'rgba(109,134,188,0.08)' },
   ]
 
   return (
     <PlateFrame
       defs={
         <>
-          <radialGradient id="sec-utl-glow" cx="29%" cy="50%" r="40%">
-            <stop offset="0%" stopColor="#6d86bc" stopOpacity="0.30" />
-            <stop offset="46%" stopColor="#f0a888" stopOpacity="0.14" />
-            <stop offset="78%" stopColor="#e6493b" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="#0d0c12" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id="sec-utl-wave-fade" gradientUnits="userSpaceOnUse" x1="182" y1="85" x2="338" y2="85">
+          <linearGradient id="sec-utl-wave-fade" gradientUnits="userSpaceOnUse" x1="26" y1="0" x2="334" y2="0">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
-            <stop offset="14%" stopColor="#ffffff" stopOpacity="1" />
-            <stop offset="86%" stopColor="#ffffff" stopOpacity="1" />
+            <stop offset="12%" stopColor="#ffffff" stopOpacity="1" />
+            <stop offset="88%" stopColor="#ffffff" stopOpacity="1" />
             <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
           </linearGradient>
           <mask id="sec-utl-wave-mask">
-            <rect x="180" y="34" width="160" height="102" fill="url(#sec-utl-wave-fade)" />
+            <rect x="24" y="84" width="312" height="60" fill="url(#sec-utl-wave-fade)" />
           </mask>
         </>
       }
     >
-      <rect x="0" y="0" width="360" height="170" fill="url(#sec-utl-glow)" />
-
-      {/* Left: Pure astronomical 3-ring armillary sphere with nodes seated on exact tilted orbits */}
-      <g transform="translate(100, 85)">
-        <line x1="-54" y1="0" x2="54" y2="0" stroke="rgba(243,237,226,0.10)" strokeDasharray="3 4" />
-        <line x1="0" y1="-54" x2="0" y2="54" stroke="rgba(243,237,226,0.10)" strokeDasharray="3 4" />
-        <circle r="44" stroke="rgba(243,237,226,0.22)" strokeWidth="1" />
-        <circle r="13" stroke="rgba(240,168,136,0.34)" strokeWidth="0.9" />
-        {/* Two symmetrical tilted orbital rings */}
-        <ellipse
-          rx="46"
-          ry="17"
-          transform="rotate(-28)"
-          stroke="#f0a888"
-          strokeOpacity="0.62"
-          strokeWidth="1.15"
-        />
-        <ellipse
-          rx="46"
-          ry="17"
-          transform="rotate(28)"
-          stroke="#6d86bc"
-          strokeOpacity="0.66"
-          strokeWidth="1.15"
-        />
-        {/* Pinpoint orbital relay nodes seated directly on the ellipses */}
-        {orbNodes.map(({ pt: [nx, ny], col }, i) => (
-          <g key={i} transform={`translate(${nx.toFixed(1)}, ${ny.toFixed(1)})`}>
-            <circle r="6" fill={col} fillOpacity="0.16" />
-            <circle r="2.3" fill={col} />
+      {/* Upper band: Geodesic regional exit-IP routing arcs (Mihomo hot-reload) */}
+      <g>
+        <line x1="26" y1="70" x2="334" y2="70" stroke="rgba(243,237,226,0.18)" strokeWidth="0.9" />
+        {/* Secondary regional arcs */}
+        <path d="M 42 70 Q 113 30 184 70" stroke="#6d86bc" strokeOpacity="0.68" strokeWidth="1.15" />
+        <path d="M 112 70 Q 184 26 256 70" stroke="#ccb184" strokeOpacity="0.62" strokeWidth="1.1" />
+        <path d="M 184 70 Q 251 36 318 70" stroke="#f0a888" strokeOpacity="0.72" strokeWidth="1.2" />
+        {/* Primary zero-disconnect hot-swap express arc */}
+        <path d="M 42 70 Q 180 -6 318 70" stroke="#e6493b" strokeOpacity="0.92" strokeWidth="1.5" />
+        <circle cx="180" cy="32" r="4.5" fill="#0d0c12" stroke="#e6493b" strokeWidth="1.2" />
+        <circle cx="180" cy="32" r="1.6" fill="#faf5ec" />
+        {/* Regional exit nodes on horizon chord */}
+        {relayNodes.map((n, i) => (
+          <g key={i} transform={`translate(${n.x}, 70)`}>
+            <circle r="4.2" fill="#0d0c12" stroke={n.col} strokeWidth="1.25" />
+            <circle r="1.4" fill={n.col} />
           </g>
         ))}
-        {/* Centered vermilion hot-swap focal core */}
-        <circle r="4" fill="#e6493b" fillOpacity="0.24" stroke="#e6493b" strokeWidth="1.1" />
-        <circle r="1.8" fill="#faf5ec" />
       </g>
 
-      {/* Right: Symmetrical Gaussian-windowed harmonic wavepacket aligned cleanly on y=85 */}
+      {/* Lower band: Whisper harmonic audio waveform + synchronized subtitle timecode bars */}
       <g mask="url(#sec-utl-wave-mask)">
-        <line x1="182" y1="85" x2="338" y2="85" stroke="rgba(243,237,226,0.12)" strokeDasharray="3 5" />
-        <path
-          d={buildWave(24, 1.5, Math.PI * 0.5, 0.34)}
-          stroke="#6d86bc"
-          strokeOpacity="0.68"
-          strokeWidth="1.1"
-          strokeLinecap="round"
-        />
-        <path
-          d={buildWave(34, 1.5, 0, 0.30)}
-          stroke="#f0a888"
-          strokeOpacity="0.86"
-          strokeWidth="1.35"
-          strokeLinecap="round"
-        />
-        <path
-          d={buildWave(29, 2.25, Math.PI * 0.5, 0.28)}
-          stroke="#faf5ec"
-          strokeOpacity="0.92"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-        />
-        {/* Singular vermilion crest focus at exact harmonic peak (x=260, y=56) */}
-        <circle cx="260" cy="56" r="6" fill="#e6493b" fillOpacity="0.20" />
-        <circle cx="260" cy="56" r="2.4" fill="#e6493b" stroke="#faf5ec" strokeWidth="0.85" />
+        <line x1="26" y1="114" x2="334" y2="114" stroke="rgba(243,237,226,0.10)" strokeDasharray="3 5" />
+        <path d={buildWave(14, 2.5, Math.PI * 0.5, 0.34)} stroke="#6d86bc" strokeOpacity="0.65" strokeWidth="1.05" strokeLinecap="round" />
+        <path d={buildWave(20, 2.5, 0, 0.28)} stroke="#f0a888" strokeOpacity="0.85" strokeWidth="1.3" strokeLinecap="round" />
+        <path d={buildWave(16, 4.0, Math.PI * 0.5, 0.24)} stroke="#faf5ec" strokeOpacity="0.90" strokeWidth="1.3" strokeLinecap="round" />
+      </g>
+
+      {/* Subtitle segment timeline synchronized beneath the waveform */}
+      <g>
+        <line x1="26" y1="145" x2="334" y2="145" stroke="rgba(243,237,226,0.12)" strokeWidth="0.8" />
+        {subSegments.map((seg, i) => (
+          <rect
+            key={i}
+            x={seg.x}
+            y="141"
+            width={seg.w}
+            height="8"
+            rx="1.5"
+            fill={seg.fill}
+            stroke={seg.stroke}
+            strokeWidth="0.95"
+          />
+        ))}
       </g>
     </PlateFrame>
   )

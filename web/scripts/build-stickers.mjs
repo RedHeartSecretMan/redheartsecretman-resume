@@ -37,6 +37,16 @@ function extractSvgPath(filename, id = null) {
   return match[1]
 }
 
+function extractSvgInner(filename) {
+  const raw = fs.readFileSync(path.join(logosDir, filename), 'utf8')
+  const openEnd = raw.indexOf('>', raw.indexOf('<svg'))
+  const closeStart = raw.lastIndexOf('</svg>')
+  if (openEnd < 0 || closeStart < 0) {
+    throw new Error(`Could not extract inner SVG content from ${filename}`)
+  }
+  return raw.slice(openEnd + 1, closeStart)
+}
+
 const ILUVATAR_COLOR = pngDataUri('iluvatar_color.png')
 const USST_CORE_PNG = pngDataUri('usst_core.png')
 const JXUST_CORE_PNG = pngDataUri('jxust_core.png')
@@ -44,6 +54,7 @@ const JXUST_CORE_PNG = pngDataUri('jxust_core.png')
 const RUST_PATH = extractSvgPath('rust.svg')
 const PYTORCH_PATH = extractSvgPath('pytorch.svg')
 const NVIDIA_EYE_PATH = extractSvgPath('nvidia_wordmark_black.svg', 'Eye_Mark')
+const VLLM_DSF_REARGUARD_INNER = extractSvgInner('vllm_dsf_rearguard.svg')
 
 const PYTHON_BLUE_PATH =
   'M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0ZM8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095Z'
@@ -55,29 +66,31 @@ const SANS = "'Helvetica Neue', 'PingFang SC', Arial, sans-serif"
 const ROUNDED = "'Arial Rounded MT Bold', 'Helvetica Neue', Arial, sans-serif"
 
 // Strictly non-overlapping boxes [x0, y0, x1, y1] on each 2048x2048 sheet
-// (exact same manifest geometry as V20 so 3D UV aspect ratios & collision-free layouts match 1:1).
+// (all 18 stickers packed 9 + 9 at full native resolution with >=20px margins).
 export const STICKER_ATLAS_MANIFEST = {
   size: 2048,
   stickers: {
-    // Sheet 1: Engineering, Inference & Traffic AI
-    sticker0:  { sheet: 1, box: [40, 40, 620, 620] },       // RUST gear die-cut (580×580)
-    sticker1:  { sheet: 1, box: [680, 40, 1660, 380] },     // vllm-oxide wordmark die-cut (980×340)
-    sticker2:  { sheet: 1, box: [680, 420, 1980, 860] },    // Iluvatar CoreX official die-cut (1300×440)
-    sticker4:  { sheet: 1, box: [40, 680, 620, 1260] },     // Docker illustrated whale die-cut (580×580)
-    sticker3:  { sheet: 1, box: [680, 900, 1260, 1540] },   // PyTorch · 97.89% die-cut (580×640)
-    sticker14: { sheet: 1, box: [1060, 1600, 2000, 1960] }, // NVIDIA TensorRT die-cut (940×360)
-    sticker5:  { sheet: 1, box: [1340, 900, 1920, 1540] },  // NVIDIA CUDA icon+word die-cut (580×640)
-    sticker6:  { sheet: 1, box: [40, 1340, 620, 1920] },    // Python twin-snakes die-cut (580×580)
+    // Sheet 1 (9 stickers): Engineering, Inference, Languages & Identity
+    sticker2:  { sheet: 1, box: [24, 24, 1324, 464] },      // Iluvatar CoreX official die-cut (1300×440)
+    sticker1:  { sheet: 1, box: [24, 488, 1004, 828] },     // vllm-oxide wordmark die-cut (980×340)
+    sticker0:  { sheet: 1, box: [24, 852, 604, 1432] },     // RUST gear die-cut (580×580)
+    sticker4:  { sheet: 1, box: [644, 852, 1224, 1432] },   // Docker illustrated whale die-cut (580×580)
+    sticker6:  { sheet: 1, box: [24, 1452, 604, 2032] },    // Python twin-snakes die-cut (580×580)
+    sticker8:  { sheet: 1, box: [644, 1452, 1224, 2032] },  // Tiger-'王' organic crest die-cut (580×580)
+    sticker3:  { sheet: 1, box: [1420, 32, 2000, 672] },    // PyTorch flame+word die-cut (580×640)
+    sticker5:  { sheet: 1, box: [1420, 712, 2000, 1352] },  // NVIDIA CUDA icon+word die-cut (580×640)
+    sticker17: { sheet: 1, box: [1420, 1392, 2000, 1972] }, // TypeScript TS blue square die-cut (580×580)
 
-    // Sheet 2: Identity, Computational Optics, Publications & Universities
-    sticker7:  { sheet: 2, box: [40, 40, 640, 640] },       // Optical prism rainbow die-cut (600×600)
-    sticker8:  { sheet: 2, box: [700, 40, 1280, 620] },     // Tiger-'王' organic crest die-cut (580×580)
-    sticker9:  { sheet: 2, box: [1340, 40, 1920, 620] },    // USST porcelain crest die-cut (580×580)
-    sticker10: { sheet: 2, box: [1340, 680, 1920, 1260] },  // JXUST porcelain crest die-cut (580×580)
-    sticker11: { sheet: 2, box: [40, 700, 620, 1280] },     // Zernike interferogram lens die-cut (580×580)
-    sticker13: { sheet: 2, box: [700, 680, 1260, 1380] },   // 8 PAPERS illustrated manuscript die-cut (560×700)
-    sticker15: { sheet: 2, box: [40, 1440, 1000, 1840] },   // 上海图丽信息 Tuli InfoTech die-cut (960×400)
-    sticker16: { sheet: 2, box: [1040, 1440, 2000, 1840] }, // 光子芯片研究院 IPC official die-cut (960×400)
+    // Sheet 2 (9 stickers): Cluster Serving, Computational Optics, Publications & Universities
+    sticker7:  { sheet: 2, box: [20, 20, 620, 620] },       // Optical prism rainbow die-cut (600×600)
+    sticker9:  { sheet: 2, box: [660, 20, 1240, 600] },     // USST porcelain crest die-cut (580×580)
+    sticker13: { sheet: 2, box: [1440, 20, 2000, 720] },    // 8 PAPERS illustrated manuscript die-cut (560×700)
+    sticker10: { sheet: 2, box: [20, 640, 600, 1220] },     // JXUST porcelain crest die-cut (580×580)
+    sticker11: { sheet: 2, box: [660, 640, 1240, 1220] },   // Zernike interferogram lens die-cut (580×580)
+    sticker15: { sheet: 2, box: [24, 1240, 984, 1640] },    // 上海图丽信息 Tuli InfoTech die-cut (960×400)
+    sticker16: { sheet: 2, box: [1044, 1240, 2004, 1640] }, // 光子芯片研究院 IPC official die-cut (960×400)
+    sticker14: { sheet: 2, box: [24, 1660, 964, 2020] },    // NVIDIA TensorRT die-cut (940×360)
+    sticker12: { sheet: 2, box: [980, 1680, 2020, 2000] },  // vllm-dsf-rearguard official SVG die-cut (1040×320)
   },
 }
 
@@ -647,6 +660,48 @@ const STICKER_ART = {
         <text x="320" y="256" fill="#1a2234" font-family="${ROUNDED}" font-weight="800" font-size="37.5" letter-spacing="-0.3">Institute of Photonic Chips</text>
       </svg>`,
   },
+
+  // sticker12: vllm-dsf-rearguard — official repository vector logo (1133×256) in crisp die-cut white vinyl (1040×320)
+  sticker12: {
+    vinylR: 22,
+    closeR: 32,
+    svg: (w, h) => `
+      <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+        <!-- Subtle off-white vinyl bridge closing the narrow gap between sentinel emblem and 'vllm' -->
+        <rect x="240" y="128" width="76" height="68" rx="16" fill="#f6f4ef"/>
+        <g transform="translate(54, 54.7) scale(0.8226)">
+          ${VLLM_DSF_REARGUARD_INNER}
+        </g>
+      </svg>`,
+  },
+
+  // sticker17: Iconic TypeScript TS blue rounded-square die-cut vinyl sticker (580×580)
+  sticker17: {
+    vinylR: 24,
+    closeR: 16,
+    svg: (w, h) => `
+      <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+        <defs>
+          <linearGradient id="tsBlue" x1="0.1" y1="0" x2="0.9" y2="1">
+            <stop offset="0%" stop-color="#458ee0"/>
+            <stop offset="52%" stop-color="#3178c6"/>
+            <stop offset="100%" stop-color="#225a9c"/>
+          </linearGradient>
+        </defs>
+        <!-- Classic TypeScript blue tile with crisp comic ink keyline -->
+        <rect x="64" y="64" width="452" height="452" rx="44" fill="url(#tsBlue)" stroke="#181d2c" stroke-width="16" stroke-linejoin="round"/>
+        <!-- Subtle cel-shaded top-left enamel sheen -->
+        <path d="M 108 90 L 348 90 Q 368 90, 356 106 L 108 106 Q 92 106, 92 122 L 92 246 Q 92 260, 82 246 L 82 114 Q 82 90, 108 90 Z"
+              fill="#b8dcff" fill-opacity="0.45"/>
+        <!-- Authentic bottom-right geometric 'TS' lettermark (mapped in canonical 630x630 logo space) -->
+        <g transform="translate(64, 64) scale(0.7175)" fill="#ffffff">
+          <!-- Bold geometric 'T' -->
+          <path d="M 132 264 H 344 V 318 H 266 V 568 H 210 V 318 H 132 Z"/>
+          <!-- Bold geometric 'S' -->
+          <path d="M 366 504 L 414 476 C 428 499 446 516 476 516 C 502 516 518 503 518 486 C 518 466 502 458 466 442 L 448 434 C 396 412 374 384 374 344 C 374 294 412 258 470 258 C 512 258 544 274 564 312 L 518 342 C 507 322 492 312 470 312 C 448 312 434 324 434 340 C 434 358 448 366 480 380 L 498 388 C 556 413 578 442 578 486 C 578 542 534 572 476 572 C 418 572 382 544 366 504 Z"/>
+        </g>
+      </svg>`,
+  },
 }
 
 // Render each sticker SVG -> raw PNG -> true circular-Euclidean white vinyl die-cut PNG via ImageMagick
@@ -734,11 +789,11 @@ for (const sheetNum of [1, 2]) {
 const manifestPath = path.join(tmpDir, 'manifest.json')
 fs.writeFileSync(manifestPath, JSON.stringify(STICKER_ATLAS_MANIFEST, null, 2))
 
-// Also generate an 8x2 clay-skin preview board for instant visual inspection of all 16 stickers
-const boardPath = path.join(tmpDir, 'vinyl_14_preview.png')
+// Also generate a 9x2 clay-skin preview board for instant visual inspection of all 18 stickers
+const boardPath = path.join(tmpDir, 'vinyl_18_preview.png')
 const ordered = [
-  'sticker8', 'sticker2', 'sticker6', 'sticker5', 'sticker15', 'sticker14', 'sticker3', 'sticker4',
-  'sticker16', 'sticker7', 'sticker11', 'sticker13', 'sticker9', 'sticker10', 'sticker1', 'sticker0',
+  'sticker8', 'sticker2', 'sticker12', 'sticker6', 'sticker5', 'sticker15', 'sticker14', 'sticker3', 'sticker4',
+  'sticker16', 'sticker7', 'sticker11', 'sticker13', 'sticker9', 'sticker10', 'sticker1', 'sticker0', 'sticker17',
 ]
 const tilePaths = []
 for (const nm of ordered) {
@@ -756,8 +811,8 @@ for (const nm of ordered) {
 }
 const row1 = path.join(partsDir, 'row1.png')
 const row2 = path.join(partsDir, 'row2.png')
-execFileSync('magick', [...tilePaths.slice(0, 8), '+append', row1])
-execFileSync('magick', [...tilePaths.slice(8, 16), '+append', row2])
+execFileSync('magick', [...tilePaths.slice(0, 9), '+append', row1])
+execFileSync('magick', [...tilePaths.slice(9, 18), '+append', row2])
 execFileSync('magick', [row1, row2, '-append', boardPath])
 
-console.log('Generated V21 Die-Cut White Vinyl atlases + preview board:', boardPath)
+console.log('Generated V22 Die-Cut White Vinyl atlases (18 stickers) + preview board:', boardPath)

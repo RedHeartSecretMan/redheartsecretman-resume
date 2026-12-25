@@ -39,9 +39,10 @@ _CAMS_JSON = Path(
 STICKER_LAYOUT = [
     ("sticker8",  "hero", -1, 708.0, 240.0,  54.0,  -9.0),
 
-    ("sticker2",  "ch1",   0, 514.0, 502.0, 208.0, -10.0),
-    ("sticker6",  "ch1",   0, 452.0, 704.0, 110.0,  17.0),
-    ("sticker5",  "ch1",   0, 580.0, 628.0, 102.0, -14.0),
+    ("sticker2",  "ch1",   0, 526.0, 460.0, 212.0, -10.0),
+    ("sticker6",  "ch1",   0, 446.0, 602.0, 104.0,  16.0),
+    ("sticker5",  "ch1",   0, 604.0, 588.0, 102.0, -14.0),
+    ("sticker12", "ch1",   0, 542.0, 738.0, 246.0,   6.0),
 
     ("sticker15", "ch2",   1, 492.0, 174.0, 186.0,  -8.0),
     ("sticker3",  "ch2",   1, 424.0, 308.0, 114.0,  14.0),
@@ -56,35 +57,38 @@ STICKER_LAYOUT = [
     ("sticker9",  "ch4",   3, 414.0, 480.0, 116.0, -15.0),
     ("sticker10", "ch4",   3, 506.0, 610.0, 112.0,  12.0),
 
-    ("sticker1",  "ch5",   4, 522.0, 238.0, 122.0,  -7.0),
-    ("sticker0",  "ch5",   4, 388.0, 452.0,  52.0,  12.0),
+    ("sticker1",  "ch5",   4, 514.0, 234.0, 124.0,  -8.0),
+    ("sticker0",  "ch5",   4, 386.0, 456.0,  48.0,  13.0),
+    ("sticker17", "ch5",   4, 600.0, 462.0,  48.0, -14.0),
 ]
 
-# V23 Curtain-Call Finale constellation: all 16 die-cut vinyl stickers displayed together
+# V24 Curtain-Call Finale constellation: all 18 die-cut vinyl stickers displayed together
 # on the front-facing Hero pose (sticker_stop = 6). Mathematically verified:
-# misses == 0, feat_hits == 0 (strict >=6-8px bare-skin clearance from hairline, both eyebrows,
+# misses == 0, feat_hits == 0 (strict bare-skin clearance from hairline, both eyebrows,
 # glasses frames/lenses, nose, and smiling mouth/lips), and pairwise SAT separation >= 3px.
 FINALE_LAYOUT = [
-    # Forehead (5): strictly below hairline & above both eyebrows
-    ("finale_sticker8",  "sticker8",  "hero", 6, 648.0, 235.0, 34.0, -11.0),
-    ("finale_sticker2",  "sticker2",  "hero", 6, 720.0, 224.0, 74.0,   3.0),
-    ("finale_sticker7",  "sticker7",  "hero", 6, 800.0, 224.0, 28.0, -14.0),
-    ("finale_sticker6",  "sticker6",  "hero", 6, 714.0, 256.0, 25.0,  14.0),
-    ("finale_sticker1",  "sticker1",  "hero", 6, 764.0, 256.0, 56.0,  -4.0),
+    # Forehead (7): 3 upper + 4 lower, strictly below hairline & above both eyebrows
+    ("finale_sticker8",  "sticker8",  "hero", 6, 648.0, 226.0, 27.0, -11.0),
+    ("finale_sticker2",  "sticker2",  "hero", 6, 718.0, 225.0, 68.0,   2.0),
+    ("finale_sticker7",  "sticker7",  "hero", 6, 788.0, 226.0, 26.0, -13.0),
+    ("finale_sticker12", "sticker12", "hero", 6, 656.0, 256.0, 50.0,  -5.0),
+    ("finale_sticker6",  "sticker6",  "hero", 6, 704.0, 255.0, 22.0,  12.0),
+    ("finale_sticker1",  "sticker1",  "hero", 6, 748.0, 256.0, 48.0,  -3.0),
+    ("finale_sticker17", "sticker17", "hero", 6, 794.0, 258.0, 22.0,  10.0),
     # Left cheek & lower-left jaw (4): strictly below glasses & outside left mouth corner
-    ("finale_sticker0",  "sticker0",  "hero", 6, 614.0, 424.0, 27.0, -14.0),
-    ("finale_sticker9",  "sticker9",  "hero", 6, 646.0, 430.0, 27.0,  11.0),
-    ("finale_sticker4",  "sticker4",  "hero", 6, 624.0, 458.0, 27.0,  15.0),
-    ("finale_sticker15", "sticker15", "hero", 6, 642.0, 492.0, 44.0,  28.0),
+    ("finale_sticker0",  "sticker0",  "hero", 6, 614.0, 422.0, 25.0, -14.0),
+    ("finale_sticker9",  "sticker9",  "hero", 6, 646.0, 429.0, 25.0,  11.0),
+    ("finale_sticker4",  "sticker4",  "hero", 6, 624.0, 456.0, 25.0,  15.0),
+    ("finale_sticker15", "sticker15", "hero", 6, 643.0, 492.0, 42.0,  28.0),
     # Right cheek & lower-right jaw (4): strictly below glasses & outside right mouth corner/dimple
-    ("finale_sticker3",  "sticker3",  "hero", 6, 800.0, 421.0, 22.0,   8.0),
-    ("finale_sticker5",  "sticker5",  "hero", 6, 828.0, 420.0, 25.0, -14.0),
-    ("finale_sticker13", "sticker13", "hero", 6, 820.0, 460.0, 24.0,  12.0),
-    ("finale_sticker16", "sticker16", "hero", 6, 798.0, 494.0, 42.0, -32.0),
+    ("finale_sticker3",  "sticker3",  "hero", 6, 797.0, 421.0, 22.0,   8.0),
+    ("finale_sticker5",  "sticker5",  "hero", 6, 828.0, 420.0, 24.0, -14.0),
+    ("finale_sticker13", "sticker13", "hero", 6, 820.0, 460.0, 23.0,  12.0),
+    ("finale_sticker16", "sticker16", "hero", 6, 798.0, 494.0, 41.0, -32.0),
     # Chin (3): strictly below lower lip
-    ("finale_sticker11", "sticker11", "hero", 6, 678.0, 520.0, 24.0, -12.0),
-    ("finale_sticker14", "sticker14", "hero", 6, 720.0, 524.0, 52.0,  -2.0),
-    ("finale_sticker10", "sticker10", "hero", 6, 762.0, 520.0, 24.0,  13.0),
+    ("finale_sticker11", "sticker11", "hero", 6, 676.0, 520.0, 23.0, -12.0),
+    ("finale_sticker14", "sticker14", "hero", 6, 720.0, 524.0, 49.0,  -2.0),
+    ("finale_sticker10", "sticker10", "hero", 6, 764.0, 520.0, 23.0,  13.0),
 ]
 
 LIFT_VIEW_RAY = 0.0022  # 2.2mm (man-local) toward camera along view ray — eliminates facet sagitta & micro-fold burial
@@ -194,6 +198,10 @@ def build_stickers(man_obj):
     S = 2.25
     grid_n = 56  # 56x56 quad grid (3136 quads = 6272 tris) -> sub-0.15mm sagitta on cheek curvature
 
+    # Stickers on steeper front-view cheek slopes use isometric local-tangent projection
+    # so they remain true physical 3D squares/circles with zero trapezoid distortion under parallax.
+    TANGENT_WRAP_NAMES = {"sticker0", "sticker12", "sticker17"}
+
     def _place_one(obj_name, src_name, cam_name, stop_tag, cx_px, cy_px, width_px, roll_deg, grid_n, finale_order=None):
         cam_pos_th, q_three, M_cam_bl, fov_deg, _ = cams[cam_name]
         ty = math.tan(math.radians(fov_deg) / 2.0)
@@ -209,31 +217,95 @@ def build_stickers(man_obj):
         rad = math.radians(roll_deg)
         cr, sr = math.cos(rad), math.sin(rad)
 
+        def ray_dir_local(px, py):
+            rx = ((px / W) * 2.0 - 1.0) * ty * aspect
+            ry = (1.0 - (py / H) * 2.0) * ty
+            d_th = (q_three @ Vector((rx, ry, -1.0))).normalized()
+            d_bl = Vector((d_th.x, -d_th.z, d_th.y)).normalized()
+            return (man_mw_inv.to_3x3() @ d_bl).normalized()
+
         hit_grid = []
-        dir_grid = []
+        lift_grid = []
         misses = 0
-        for iy in range(grid_n + 1):
-            v_off = ((iy / grid_n) - 0.5) * height_px
-            hrow = []
-            drow = []
-            for ix in range(grid_n + 1):
-                u_off = ((ix / grid_n) - 0.5) * width_px
-                px = cx_px + u_off * cr - v_off * sr
-                py = cy_px + u_off * sr + v_off * cr
-                rx = ((px / W) * 2 - 1.0) * ty * aspect
-                ry = (1.0 - (py / H) * 2.0) * ty
-                d_th = (q_three @ Vector((rx, ry, -1.0))).normalized()
-                d_bl = Vector((d_th.x, -d_th.z, d_th.y)).normalized()
-                rd_l = (man_mw_inv.to_3x3() @ d_bl).normalized()
-                drow.append(rd_l)
-                hs, _, fidx, _ = man_bvh.ray_cast(ro_l, rd_l, 20.0)
-                if hs is None or (fidx is not None and tri_face_mat[fidx] != 0):
-                    hrow.append(None)
-                    misses += 1
-                else:
-                    hrow.append(hs)
-            hit_grid.append(hrow)
-            dir_grid.append(drow)
+
+        if obj_name in TANGENT_WRAP_NAMES:
+            rd_c = ray_dir_local(cx_px, cy_px)
+            p0, n0_raw, fidx0, _ = man_bvh.ray_cast(ro_l, rd_c, 20.0)
+            assert p0 is not None and tri_face_mat[fidx0] == 0, f"{obj_name} center missed skin!"
+
+            # Smooth local normal over a small neighborhood around (cx_px, cy_px)
+            n_acc = Vector((0.0, 0.0, 0.0))
+            step_n = min(width_px, height_px) * 0.14
+            for oy in (-1, 0, 1):
+                for ox in (-1, 0, 1):
+                    r_tmp = ray_dir_local(cx_px + ox * step_n, cy_px + oy * step_n)
+                    _, nh, fi, _ = man_bvh.ray_cast(ro_l, r_tmp, 20.0)
+                    if nh is not None and tri_face_mat[fi] == 0:
+                        if nh.dot(-r_tmp) < 0:
+                            nh = -nh
+                        n_acc += nh
+            n0 = n_acc.normalized() if n_acc.length > 1e-6 else (-rd_c)
+
+            cam_fwd_l = ray_dir_local(W * 0.5, H * 0.5)
+            z_depth = (p0 - ro_l).dot(cam_fwd_l)
+            px_to_3d = (2.0 * ty * z_depth) / H
+            w_3d = width_px * px_to_3d
+            h_3d = height_px * px_to_3d
+
+            cam_x_bl = Vector((M_cam_bl[0][0], M_cam_bl[1][0], M_cam_bl[2][0]))
+            cam_y_bl = Vector((M_cam_bl[0][1], M_cam_bl[1][1], M_cam_bl[2][1]))
+            right_l = (man_mw_inv.to_3x3() @ cam_x_bl).normalized()
+            down_l = (man_mw_inv.to_3x3() @ (-cam_y_bl)).normalized()
+
+            t_u0 = (right_l - n0 * right_l.dot(n0)).normalized()
+            t_v0 = n0.cross(t_u0).normalized()
+            if t_v0.dot(down_l) < 0:
+                t_v0 = -t_v0
+
+            t_u = (t_u0 * cr + t_v0 * sr).normalized()
+            t_v = (-t_u0 * sr + t_v0 * cr).normalized()
+
+            for iy in range(grid_n + 1):
+                v_off = ((iy / grid_n) - 0.5) * h_3d
+                hrow = []
+                lrow = []
+                for ix in range(grid_n + 1):
+                    u_off = ((ix / grid_n) - 0.5) * w_3d
+                    p_orig = p0 + t_u * u_off + t_v * v_off + n0 * 0.08
+                    hs, hn, fidx, _ = man_bvh.ray_cast(p_orig, -n0, 0.25)
+                    if hs is None or (fidx is not None and tri_face_mat[fidx] != 0):
+                        hrow.append(None)
+                        lrow.append(n0)
+                        misses += 1
+                    else:
+                        if hn.dot(n0) < 0:
+                            hn = -hn
+                        # Uniform 2.2mm lift along local surface normal blended gently toward view
+                        lift_dir = (hn * 0.72 + (-rd_c) * 0.28).normalized()
+                        hrow.append(hs)
+                        lrow.append(lift_dir)
+                hit_grid.append(hrow)
+                lift_grid.append(lrow)
+        else:
+            for iy in range(grid_n + 1):
+                v_off = ((iy / grid_n) - 0.5) * height_px
+                hrow = []
+                lrow = []
+                for ix in range(grid_n + 1):
+                    u_off = ((ix / grid_n) - 0.5) * width_px
+                    px = cx_px + u_off * cr - v_off * sr
+                    py = cy_px + u_off * sr + v_off * cr
+                    rd_l = ray_dir_local(px, py)
+                    hs, _, fidx, _ = man_bvh.ray_cast(ro_l, rd_l, 20.0)
+                    if hs is None or (fidx is not None and tri_face_mat[fidx] != 0):
+                        hrow.append(None)
+                        lrow.append(-rd_l)
+                        misses += 1
+                    else:
+                        hrow.append(hs)
+                        lrow.append(-rd_l)
+                hit_grid.append(hrow)
+                lift_grid.append(lrow)
 
         assert misses == 0, f"{obj_name} at ({cx_px}, {cy_px}) w={width_px} has {misses} ray misses on skin — adjust layout!"
 
@@ -247,7 +319,7 @@ def build_stickers(man_obj):
         for iy in range(grid_n + 1):
             row_v = []
             for ix in range(grid_n + 1):
-                p_lifted = hit_grid[iy][ix] - dir_grid[iy][ix] * LIFT_VIEW_RAY
+                p_lifted = hit_grid[iy][ix] + lift_grid[iy][ix] * LIFT_VIEW_RAY
                 row_v.append(bm.verts.new(p_lifted))
             vg.append(row_v)
 

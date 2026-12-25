@@ -11,7 +11,7 @@
 1. **概览（Hero）**：展示 3D 肖像、虎纹「王」字首发贴纸与双语简介，镜头停靠在 `CameraAction` 第 0 帧（焦点 `focus-0`）。
 2. **履历（`Resume.tsx`）**：共 5 个章节，与 `web/src/data/focusPoints.ts` 中的 `FOCUS_POINTS`（`focus-1` 至 `focus-5`）一一对应。滚动时 `Scene.tsx` 按 `FRAMES_PER_NODE = 50` 帧步长插值 `CameraAction`，同步逐批揭晓对应章节的模切贴纸。
 3. **作品（`Works.tsx`）**：4 个板块（推理与集群服务、Agent 协作与工具链、计算光学论文、实用工具）及 12 份 Markdown 详情档案（位于 `web/src/content/works/*.md`，由 `web/src/data/workDocs.ts` 按 `slug` 加载）。
-4. **谢幕与页尾（Finale & Footer）**：离开第 4 板块后，肖像以与进入作品区镜像对称的轨迹返回舞台并呈现全部 16 枚贴纸，随后落位到联络清单与页脚。
+4. **谢幕与页尾（Finale & Footer）**：离开第 4 板块后，肖像以与进入作品区镜像对称的轨迹返回舞台并呈现全部 18 枚贴纸，随后落位到联络清单与页脚。
 
 ## 3D 舞台与材质
 
@@ -21,11 +21,11 @@
   - 24 fps 相机动画剪辑 `CameraAction`；
   - 聚焦空对象 `focus-0`（首页）、`focus-1`…`focus-5`（与 `FOCUS_POINTS` 一致）、`focus-works`（作品区）；
   - 名称包含 `eye` 的眼球网格（驱动光标视线追踪）；
-  - 16 枚章节贴纸与 16 枚谢幕贴纸网格（按 `sticker0`…`sticker16` 映射）。
+  - 18 枚章节贴纸与 18 枚谢幕贴纸网格（按 `sticker0`…`sticker17` 映射）。
 
 ## 贴纸与 Blender 资产管线
 
-- **2D 模切贴纸图集**：`web/scripts/build-stickers.mjs` 读取 `web/scripts/logos/` 中的 6 份矢量/位图品牌素材，结合内联 SVG 矢量绘稿与 ImageMagick 欧氏膨胀（`Disk:R`）生成两张 2048×2048 哑光白底模切图集到 `web/.sticker-build/`（已 gitignore）。
+- **2D 模切贴纸图集**：`web/scripts/build-stickers.mjs` 读取 `web/scripts/logos/` 中的 7 份矢量/位图品牌素材，结合内联 SVG 矢量绘稿与 ImageMagick 欧氏膨胀（`Disk:R`）生成两张 2048×2048 哑光白底模切图集到 `web/.sticker-build/`（已 gitignore）。
 - **3D 装配与导出**：`blender/build.py` 调用 `build_clay_wanghao.py`、`build_stickers.py` 与 `build_config.py`，结合 `blender/textures/`（`clay_eye_atlas.png`、`logo_print.png`）完成五官避让贴片投影、眼镜与材质装配，输出 `blender/wanghao.blend` 与压缩后的 `web/public/models/me.glb`。
 
 ## 双语、字体与许可页

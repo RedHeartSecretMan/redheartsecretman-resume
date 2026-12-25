@@ -1409,7 +1409,7 @@ def main():
         "focus-0", "focus-1", "focus-2", "focus-3", "focus-4", "focus-5", "focus-works",
         "sticker0", "sticker1", "sticker2", "sticker3", "sticker4", "sticker5",
         "sticker6", "sticker7", "sticker8", "sticker9", "sticker10", "sticker11",
-        "sticker13", "sticker14", "sticker15", "sticker16",
+        "sticker12", "sticker13", "sticker14", "sticker15", "sticker16", "sticker17",
     ]
     missing = [n for n in required if bpy.data.objects.get(n) is None]
     if missing:

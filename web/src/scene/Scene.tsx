@@ -366,11 +366,11 @@ function getStickerStop(o: any): number {
   // Fallback mapping matching build_stickers.STICKER_LAYOUT stop_tag
   const fallback: Record<string, number> = {
     sticker8: -1,
-    sticker2: 0, sticker6: 0, sticker5: 0,
+    sticker2: 0, sticker6: 0, sticker5: 0, sticker12: 0,
     sticker3: 1, sticker4: 1, sticker14: 1, sticker15: 1,
     sticker7: 2, sticker13: 2, sticker11: 2, sticker16: 2,
     sticker9: 3, sticker10: 3,
-    sticker0: 4, sticker1: 4,
+    sticker0: 4, sticker1: 4, sticker17: 4,
   }
   return fallback[o.name] ?? 0
 }
@@ -841,15 +841,15 @@ function PortraitRig({
       manObj.quaternion.copy(heroPoseRef.current.manQuat).multiply(finaleTurnQuat.current)
     }
 
-    // Cross-fade chapter stickers per camera stop + 16-badge Finale bloom behind the 180° back-of-head pass
+    // Cross-fade chapter stickers per camera stop + 18-badge Finale bloom behind the 180° back-of-head pass
     const stopCenter = (stop: number) => (stop === -1 ? -1.0 : stop)
     const worksOut = 1 - THREE.MathUtils.smoothstep(frame, RESUME_FRAMES + 4, RESUME_FRAMES + 30)
     for (const { mesh, stop, order } of badges) {
       let reveal: number
       if (stop === 6) {
         // Materialize silently while the face is turned away (~180° back-of-head at total 0.36..0.54)
-        // so entering left profile stays bare clay (matching Works exit) and the 180° -> 0° reveal unveils all 16 badges!
-        const startB = 0.36 + (order / 16) * 0.08
+        // so entering left profile stays bare clay (matching Works exit) and the 180° -> 0° reveal unveils all 18 badges!
+        const startB = 0.36 + (order / 18) * 0.08
         const endB = startB + 0.08
         reveal = THREE.MathUtils.smoothstep(finaleSmooth.current, startB, endB)
       } else if (stop === -1) {
