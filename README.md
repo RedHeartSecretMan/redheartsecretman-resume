@@ -70,7 +70,7 @@ Pushes to `main` run `.github/workflows/deploy.yml`, which executes `typecheck`,
 
 ## Version
 
-The current release is 0.1.0. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+The current release is 0.1.1. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ## Licence
 

@@ -70,7 +70,7 @@ npm run build
 
 ## 版本
 
-当前版本 0.1.0，变更见 [更新记录](CHANGELOG.md)。
+当前版本 0.1.1，变更见 [更新记录](CHANGELOG.md)。
 
 ## 许可
 
