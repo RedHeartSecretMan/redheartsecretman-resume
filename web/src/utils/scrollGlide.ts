@@ -241,7 +241,14 @@ export function finaleExitProgress(scrollY?: number): number {
   return finaleProgressMetrics(scrollY).total
 }
 
+let cachedAnchors: SectionAnchor[] | null = null
+let cachedAnchorsAt = 0
+
 function getSectionAnchors(): SectionAnchor[] {
+  const now = performance.now()
+  if (cachedAnchors && now - cachedAnchorsAt < 120) {
+    return cachedAnchors
+  }
   const vh = window.innerHeight
   const anchors: SectionAnchor[] = [{ id: 'hero', y: 0, halo: vh * 0.22 }]
   for (let i = 0; i < FOCUS_POINTS.length; i++) {
@@ -259,7 +266,9 @@ function getSectionAnchors(): SectionAnchor[] {
     })
   }
   anchors.push({ id: 'footer', y: maxScrollY(), halo: vh * 0.18 })
-  return anchors.sort((a, b) => a.y - b.y)
+  cachedAnchors = anchors.sort((a, b) => a.y - b.y)
+  cachedAnchorsAt = now
+  return cachedAnchors
 }
 
 function scheduleDetentSettle() {
@@ -289,7 +298,7 @@ function isModalOpen() {
 
 function isScrollableInnerTarget(target: EventTarget | null, deltaY: number) {
   if (!(target instanceof HTMLElement)) return false
-  const el = target.closest<HTMLElement>('.wk-detail-scroll, .wk-md pre, textarea, .modal-scroll')
+  const el = target.closest<HTMLElement>('.wk-detail-pane, .wk-detail-scroll, .wk-md pre, textarea, .modal-scroll')
   if (!el) return false
   if (el.scrollHeight <= el.clientHeight + 1) return false
   const canDown = el.scrollTop + el.clientHeight < el.scrollHeight - 1
@@ -300,6 +309,10 @@ function isScrollableInnerTarget(target: EventTarget | null, deltaY: number) {
 export function initHomepageScrollUx() {
   if (inertiaBound || typeof window === 'undefined') return
   inertiaBound = true
+
+  window.addEventListener('resize', () => {
+    cachedAnchors = null
+  }, { passive: true })
 
   const finePointer = window.matchMedia?.('(pointer: fine)').matches
 

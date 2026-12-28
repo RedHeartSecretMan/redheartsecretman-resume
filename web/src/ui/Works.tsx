@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type Ref } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type Ref } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence, useScroll, useTransform, useSpring, useReducedMotion } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
@@ -118,9 +118,139 @@ function SectionCard({
   )
 }
 
+// Memoized article body so exiting panes never re-parse Markdown during cross-slides
+const WorkDetailArticle = memo(function WorkDetailArticle({
+  entry,
+  lang,
+  data,
+  isActive,
+}: {
+  entry: ActiveEntry
+  lang: Lang
+  data: WorksLang
+  isActive: boolean
+}) {
+  const { item, section } = entry
+  const doc = getWorkDoc(item.slug, lang)
+  const title = (doc && doc.title) || item.name
+  const link = (doc && doc.link) || item.link
+  const tags = (doc && doc.tags) || item.tags || []
+  const year = doc?.year
+  const roleText = doc?.role || item.meta
+  const ctaText = item.kind === 'paper' ? data.paperLabel : data.visitLabel
+  const doiMatch = doc?.body ? doc.body.match(/https:\/\/doi\.org\/[0-9.]+\/[A-Za-z0-9.\-_()]+/) : null
+  const doiUrl = doiMatch ? doiMatch[0].replace(/[.-]+$/, '') : null
+  // Deduplicate: DOI is surfaced once in the masthead action row, so strip any redundant DOI bullet from body
+  const cleanBody = doc?.body
+    ? doc.body.replace(/^\s*-\s*\*\*(?:官方出版链接（DOI）|Publisher DOI)\*\*[^\n]*\n?/gm, '').trim()
+    : ''
+
+  return (
+    <article className="wk-detail-article">
+      {/* Editorial 2-column Monograph Masthead */}
+      <header className="wk-detail-masthead">
+        <div className="wk-detail-masthead-copy">
+          <div className="wk-detail-eyebrow">
+            {year && <span className="wk-detail-year">{year}</span>}
+            {roleText && <span className="wk-detail-role">{roleText}</span>}
+          </div>
+
+          <h3 id={isActive ? 'wk-detail-title' : undefined} className="wk-detail-title">
+            {title}
+          </h3>
+
+          {tags.length > 0 && (
+            <div className="wk-detail-ledger" aria-label="Stack">
+              {tags.map((t, i) => (
+                <span key={i} className="wk-ledger-token">
+                  {i > 0 && (
+                    <span className="wk-ledger-sep" aria-hidden="true" />
+                  )}
+                  {t}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {(link || doiUrl) && (
+            <div className="wk-detail-cta-row">
+              {link && (
+                <a
+                  className="wk-detail-link"
+                  href={link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {ctaText}
+                </a>
+              )}
+              {link && doiUrl && (
+                <span className="wk-detail-cta-sep" aria-hidden="true">
+                  ·
+                </span>
+              )}
+              {doiUrl && (
+                <a
+                  className="wk-detail-doi-link"
+                  href={doiUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {lang === 'zh' ? '出版商原文（DOI）' : 'Publisher DOI'}
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="wk-detail-plate">
+          <WorkSchematic slug={item.slug} fallbackId={section.id} />
+        </div>
+      </header>
+
+      <div className="wk-detail-divider" aria-hidden="true" />
+
+      {cleanBody ? (
+        <div className="wk-md">
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            rehypePlugins={[rehypeRaw]}
+            components={{
+              a: ({ node: _node, ...props }) => (
+                <a {...props} target="_blank" rel="noopener noreferrer" />
+              ),
+            }}
+          >
+            {cleanBody}
+          </ReactMarkdown>
+        </div>
+      ) : (
+        <p className="wk-detail-desc">{item.summary || data.detailPlaceholder}</p>
+      )}
+
+      <footer className="wk-detail-foot">
+        <span className="wk-detail-seal-label">
+          WANG HAO · ME.REDHEARTSECRETMAN.TOP
+        </span>
+        <span className="wk-detail-foot-folio">
+          {section.no} · {section.title}
+        </span>
+      </footer>
+    </article>
+  )
+})
+
+interface DetailPane {
+  uid: number
+  entry: ActiveEntry
+  phase: 'enter' | 'active' | 'exit'
+  dir: -1 | 0 | 1
+}
+
 // Warm Archival Cotton-Paper Editorial Monograph Sheet
-// Keeps backdrop & cotton-paper frame solidly mounted across page turns (zero flicker)
-// and supports two-finger trackpad horizontal swipe, touch swipe, arrow keys, and < / > buttons.
+// Keeps backdrop & cotton-paper frame solidly mounted across page turns (zero flicker),
+// runs a compositor-driven multi-pane cross-slide (zero WAAPI strobe flash, zero blank
+// frames, independent scroll positions), and supports rubber-band horizontal swipe gestures.
 function WorkDetail({
   entry,
   direction,
@@ -146,35 +276,103 @@ function WorkDetail({
 }) {
   const { item, section } = entry
   const slugKey = item.slug || item.name
-  const doc = getWorkDoc(item.slug, lang)
-  const title = (doc && doc.title) || item.name
-  const link = (doc && doc.link) || item.link
-  const tags = (doc && doc.tags) || item.tags || []
-  const year = doc?.year
-  const roleText = doc?.role || item.meta
-  const ctaText = item.kind === 'paper' ? data.paperLabel : data.visitLabel
-  const doiMatch = doc?.body ? doc.body.match(/https:\/\/doi\.org\/[0-9.]+\/[A-Za-z0-9.\-_()]+/) : null
-  const doiUrl = doiMatch ? doiMatch[0].replace(/[.-]+$/, '') : null
-  // Deduplicate: DOI is surfaced once in the masthead action row, so strip any redundant DOI bullet from body
-  const cleanBody = doc?.body
-    ? doc.body.replace(/^\s*-\s*\*\*(?:官方出版链接（DOI）|Publisher DOI)\*\*[^\n]*\n?/gm, '').trim()
-    : ''
 
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const trackRef = useRef<HTMLDivElement>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
   const boundsRef = useRef({ hasPrev, hasNext })
   boundsRef.current = { hasPrev, hasNext }
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null)
   const stepRef = useRef(onStep)
   stepRef.current = onStep
 
-  // Reset article scroll cleanly to top whenever stepping to a new work
+  const paneUidRef = useRef(1)
+  const lastSlugRef = useRef(slugKey)
+  const pullNodesRef = useRef(new Map<number, HTMLDivElement>())
+  const activeUidRef = useRef(1)
+  const touchDragRef = useRef<{
+    x: number
+    y: number
+    locked: 'x' | 'y' | null
+    pullUid: number
+  } | null>(null)
+
+  const [panes, setPanes] = useState<DetailPane[]>(() => [
+    { uid: 1, entry, phase: 'active', dir: 0 },
+  ])
+
+  const removePane = useCallback((uid: number) => {
+    pullNodesRef.current.delete(uid)
+    setPanes((prev) => prev.filter((p) => p.uid !== uid))
+  }, [])
+
+  // Sync incoming entry changes into the compositor multi-pane stack
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = 0
+    if (slugKey === lastSlugRef.current) {
+      // Language switched on the same work: update active pane in place (no horizontal slide)
+      setPanes((prev) =>
+        prev.map((p) => (p.phase !== 'exit' ? { ...p, entry } : p))
+      )
+      return
     }
-  }, [slugKey])
+    lastSlugRef.current = slugKey
+    const stepDir: -1 | 1 = direction === 0 ? 1 : direction
+    const nextUid = ++paneUidRef.current
+    activeUidRef.current = nextUid
+    setPanes((prev) => {
+      const exiting = prev
+        .filter((p) => p.phase !== 'exit')
+        .map((p) => ({ ...p, phase: 'exit' as const, dir: stepDir }))
+      const alreadyExiting = prev.filter((p) => p.phase === 'exit')
+      const nextList: DetailPane[] = [
+        ...alreadyExiting,
+        ...exiting,
+        {
+          uid: nextUid,
+          entry,
+          phase: direction === 0 ? 'active' : 'enter',
+          dir: direction,
+        },
+      ]
+      // Cap total concurrent DOM panes during extreme key-mashing
+      if (nextList.length > 3) {
+        const dropped = nextList.slice(0, nextList.length - 3)
+        dropped.forEach((d) => pullNodesRef.current.delete(d.uid))
+        return nextList.slice(-3)
+      }
+      return nextList
+    })
+  }, [slugKey, entry, direction])
+
+  // Promote newly mounted entering panes via double-rAF so Chrome paints the initial
+  // translate3d(±44px, 0, 0) / opacity: 0 frame before kicking off the CSS transition.
+  useEffect(() => {
+    const hasEntering = panes.some((p) => p.phase === 'enter')
+    if (!hasEntering) return
+    let raf1 = 0
+    let raf2 = 0
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        setPanes((prev) =>
+          prev.some((p) => p.phase === 'enter')
+            ? prev.map((p) => (p.phase === 'enter' ? { ...p, phase: 'active' } : p))
+            : prev
+        )
+      })
+    })
+    return () => {
+      cancelAnimationFrame(raf1)
+      cancelAnimationFrame(raf2)
+    }
+  }, [panes])
+
+  // Safety fallback cleanup for exiting panes (reduced-motion or backgrounded tabs)
+  useEffect(() => {
+    const exitingUids = panes.filter((p) => p.phase === 'exit').map((p) => p.uid)
+    if (exitingUids.length === 0) return
+    const timer = window.setTimeout(() => {
+      exitingUids.forEach((uid) => pullNodesRef.current.delete(uid))
+      setPanes((prev) => prev.filter((p) => !exitingUids.includes(p.uid)))
+    }, 280)
+    return () => window.clearTimeout(timer)
+  }, [panes])
 
   // Focus management: move focus into dialog on open, restore to trigger on close
   useEffect(() => {
@@ -182,39 +380,38 @@ function WorkDetail({
   }, [])
 
   // Horizontal trackpad swipe while the monograph is open.
-  // The listener lives on window (capture) instead of the card: wheel events are hit-tested
-  // against whatever sits under the pointer, and a gesture that starts over the top bar,
-  // the plate artwork, the sheet margin or a stale hit-test target used to be dropped
-  // entirely — that was the "sometimes it does not move until I jiggle the mouse" bug.
-  // Catching every wheel event on the window removes hit-testing from the equation.
+  // Listener stays on window (capture) so gestures over the topbar, plate artwork,
+  // or sheet margin are never dropped by hit-testing.
   useEffect(() => {
-    const STEP_DISTANCE = 44 // px of accumulated horizontal intent per page turn
-    const FLICK_PX = 32 // a single strong event turns the page at once
-    const IDLE_GAP = 160 // ms of wheel silence that ends a gesture
-    const REVERSE_PX = 6 // clear opposite-direction intent that breaks the latch
+    const STEP_DISTANCE = 48 // px of accumulated horizontal intent per page turn
+    const FLICK_PX = 34 // single strong event commits immediately
+    const IDLE_GAP = 180 // ms of wheel silence that resets gesture state
+    const REVERSE_PX = 8 // opposite-direction intent that breaks momentum latch
 
     let accum = 0
     let latched = false
+    let latchedAt = 0
     let latchDir = 0
     let lastTime = 0
     let previousSpeed = 0
     let rising = false
     let slowed = false
     let settleTimer: number | null = null
+    let pullUid = activeUidRef.current
 
-    // Live pull: the sheet follows the fingers a few pixels before the turn commits,
-    // which is what makes the gesture feel connected instead of "nothing happens, then snap".
-    const setPull = (px: number) => {
-      const t = trackRef.current
-      if (!t) return
-      t.style.transition = 'none'
-      t.style.transform = `translate3d(${px.toFixed(2)}px, 0, 0)`
+    const setPull = (uid: number, px: number) => {
+      const el = pullNodesRef.current.get(uid)
+      if (!el) return
+      el.style.transition = 'none'
+      el.style.transform = `translate3d(${px.toFixed(2)}px, 0, 0)`
     }
-    const settle = (spring: boolean) => {
-      const t = trackRef.current
-      if (!t) return
-      t.style.transition = spring ? 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none'
-      t.style.transform = 'translate3d(0, 0, 0)'
+    const settlePull = (uid: number, spring: boolean) => {
+      const el = pullNodesRef.current.get(uid)
+      if (!el) return
+      el.style.transition = spring
+        ? 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)'
+        : 'none'
+      el.style.transform = 'translate3d(0, 0, 0)'
     }
 
     const onWheel = (e: WheelEvent) => {
@@ -224,7 +421,7 @@ function WorkDetail({
       const dy = e.deltaY * unit
       const absX = Math.abs(dx)
       const absY = Math.abs(dy)
-      // Horizontal only: a vertical scroll with sideways drift must never page-turn.
+      // Horizontal only: vertical scrolling with sideways drift must never page-turn.
       if (absX < 0.8 || absX < absY * 0.9) return
 
       // Allow horizontal scrolling inside wide <pre> code blocks if they can scroll
@@ -247,62 +444,117 @@ function WorkDetail({
       }
 
       if (latched) {
-        // Momentum can spike for one frame. Require two rising samples for a
-        // new same-direction swipe, even when they arrive at 120 Hz.
         const reversed = dir !== latchDir && absX > REVERSE_PX
         const accelerating = absX >= previousSpeed + 2
-        if (absX < 10) slowed = true
-        const renewed = slowed && rising && accelerating && absX >= 12
+        if (absX < 8) slowed = true
+        const renewed =
+          now - latchedAt > 200 &&
+          slowed &&
+          rising &&
+          accelerating &&
+          absX >= 18 &&
+          absX >= previousSpeed * 1.35 + 3
         rising = accelerating
         previousSpeed = absX
         if (!reversed && !renewed) return
         latched = false
       }
 
+      // Suppress microscopic coasting ticks when idle
+      if (absX < 1.5 && accum === 0) return
+
       if (accum !== 0 && Math.sign(accum) !== dir) accum = 0
+      if (accum === 0) pullUid = activeUidRef.current
       accum += dx
 
       const canGo = accum > 0 ? boundsRef.current.hasNext : boundsRef.current.hasPrev
-      const limit = canGo ? 18 : 7
-      const damp = canGo ? 0.34 : 0.22
-      setPull(Math.max(-limit, Math.min(limit, accum * damp)))
+      const limit = canGo ? 22 : 10
+      // Pull WITH fingers: fingers left (dx > 0, Next) pulls content left (pullPx < 0)
+      const pullPx = -Math.sign(accum) * limit * Math.tanh(Math.abs(accum) / (limit * 2.2))
+      setPull(pullUid, pullPx)
       if (settleTimer) window.clearTimeout(settleTimer)
-      settleTimer = window.setTimeout(() => settle(true), 130)
+      settleTimer = window.setTimeout(() => settlePull(pullUid, true), 130)
 
       if (Math.abs(accum) >= STEP_DISTANCE || (absX >= FLICK_PX && Math.abs(accum) >= absX)) {
         const stepDir: -1 | 1 = accum > 0 ? 1 : -1
-        accum = 0
-        latched = true
-        latchDir = stepDir
-        previousSpeed = absX
-        rising = false
-        slowed = false
-        if (settleTimer) window.clearTimeout(settleTimer)
-        settle(false)
-        stepRef.current(stepDir)
+        if (canGo) {
+          // Leave the outgoing pane's .wk-detail-pull right at pullPx so exit glides
+          // continuously with zero snap-back!
+          accum = 0
+          latched = true
+          latchedAt = now
+          latchDir = stepDir
+          previousSpeed = absX
+          rising = false
+          slowed = false
+          if (settleTimer) window.clearTimeout(settleTimer)
+          stepRef.current(stepDir)
+        } else {
+          // At first/last boundary: keep clamped rubber-band and spring back cleanly
+          accum = Math.sign(accum) * (STEP_DISTANCE * 0.85)
+        }
       }
     }
     window.addEventListener('wheel', onWheel, { passive: false, capture: true })
     return () => {
       if (settleTimer) window.clearTimeout(settleTimer)
-      settle(false)
       window.removeEventListener('wheel', onWheel, { capture: true } as EventListenerOptions)
     }
   }, [])
 
   const onTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length !== 1) return
-    touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
+    touchDragRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+      locked: null,
+      pullUid: activeUidRef.current,
+    }
   }
 
-  const onTouchEnd = (e: React.TouchEvent) => {
-    const start = touchStartRef.current
-    touchStartRef.current = null
-    if (!start || e.changedTouches.length !== 1) return
-    const dx = e.changedTouches[0].clientX - start.x
-    const dy = e.changedTouches[0].clientY - start.y
-    if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.35) {
-      onStep(dx < 0 ? 1 : -1)
+  const onTouchMove = (e: React.TouchEvent) => {
+    const drag = touchDragRef.current
+    if (!drag || e.touches.length !== 1) return
+    const dx = e.touches[0].clientX - drag.x
+    const dy = e.touches[0].clientY - drag.y
+    if (!drag.locked) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        drag.locked = 'x'
+      } else if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.25) {
+        drag.locked = 'y'
+      } else {
+        return
+      }
+    }
+    if (drag.locked !== 'x') return
+    const canGo = dx < 0 ? boundsRef.current.hasNext : boundsRef.current.hasPrev
+    const limit = canGo ? 22 : 10
+    const pullPx = Math.sign(dx) * limit * Math.tanh(Math.abs(dx) / (limit * 2.2))
+    const el = pullNodesRef.current.get(drag.pullUid)
+    if (el) {
+      el.style.transition = 'none'
+      el.style.transform = `translate3d(${pullPx.toFixed(2)}px, 0, 0)`
+    }
+  }
+
+  const finishTouch = (e: React.TouchEvent, cancelled: boolean) => {
+    const drag = touchDragRef.current
+    touchDragRef.current = null
+    if (!drag || drag.locked !== 'x') return
+    const dx = !cancelled && e.changedTouches.length === 1
+      ? e.changedTouches[0].clientX - drag.x
+      : 0
+    const stepDir: -1 | 1 = dx < 0 ? 1 : -1
+    const canGo = stepDir > 0 ? boundsRef.current.hasNext : boundsRef.current.hasPrev
+    if (!cancelled && Math.abs(dx) > 52 && canGo) {
+      // Leave pull transform intact so exiting pane continues sliding smoothly
+      onStep(stepDir)
+      return
+    }
+    const el = pullNodesRef.current.get(drag.pullUid)
+    if (el) {
+      el.style.transition = 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)'
+      el.style.transform = 'translate3d(0, 0, 0)'
     }
   }
 
@@ -377,117 +629,51 @@ function WorkDetail({
         </div>
 
         <div
-          className="wk-detail-scroll"
-          ref={scrollRef}
+          className="wk-detail-viewport"
           onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
+          onTouchMove={onTouchMove}
+          onTouchEnd={(e) => finishTouch(e, false)}
+          onTouchCancel={(e) => finishTouch(e, true)}
         >
-          <div className="wk-detail-track" ref={trackRef}>
-            <AnimatePresence mode="wait" initial={false}>
-            <motion.article
-              key={slugKey}
-              className="wk-detail-article"
-              initial={{ opacity: 0, x: direction * 34, scale: 0.994 }}
-              animate={{ opacity: 1, x: 0, scale: 1, transition: { duration: 0.22, ease: EASE } }}
-              exit={{
-                opacity: 0,
-                x: direction * -26,
-                scale: 0.994,
-                transition: { duration: 0.09, ease: [0.4, 0, 1, 1] },
-              }}
-            >
-              {/* Editorial 2-column Monograph Masthead */}
-              <header className="wk-detail-masthead">
-                <div className="wk-detail-masthead-copy">
-                  <div className="wk-detail-eyebrow">
-                    {year && <span className="wk-detail-year">{year}</span>}
-                    {roleText && <span className="wk-detail-role">{roleText}</span>}
-                  </div>
-
-                  <h3 id="wk-detail-title" className="wk-detail-title">
-                    {title}
-                  </h3>
-
-                  {tags.length > 0 && (
-                    <div className="wk-detail-ledger" aria-label="Stack">
-                      {tags.map((t, i) => (
-                        <span key={i} className="wk-ledger-token">
-                          {i > 0 && (
-                            <span className="wk-ledger-sep" aria-hidden="true" />
-                          )}
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  {(link || doiUrl) && (
-                    <div className="wk-detail-cta-row">
-                      {link && (
-                        <a
-                          className="wk-detail-link"
-                          href={link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {ctaText}
-                        </a>
-                      )}
-                      {link && doiUrl && (
-                        <span className="wk-detail-cta-sep" aria-hidden="true">
-                          ·
-                        </span>
-                      )}
-                      {doiUrl && (
-                        <a
-                          className="wk-detail-doi-link"
-                          href={doiUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {lang === 'zh' ? '出版商原文（DOI）' : 'Publisher DOI'}
-                        </a>
-                      )}
-                    </div>
-                  )}
+          {panes.map((pane) => {
+            const isActive = pane.phase !== 'exit'
+            return (
+              <div
+                key={pane.uid}
+                className="wk-detail-pane"
+                data-phase={pane.phase}
+                aria-hidden={!isActive}
+                style={{ '--pane-dir': pane.dir || 1 } as React.CSSProperties}
+                onTransitionEnd={(e) => {
+                  if (
+                    e.target === e.currentTarget &&
+                    e.propertyName === 'opacity' &&
+                    pane.phase === 'exit'
+                  ) {
+                    removePane(pane.uid)
+                  }
+                }}
+              >
+                <div
+                  className="wk-detail-pull"
+                  ref={(el) => {
+                    if (el) {
+                      pullNodesRef.current.set(pane.uid, el)
+                    } else {
+                      pullNodesRef.current.delete(pane.uid)
+                    }
+                  }}
+                >
+                  <WorkDetailArticle
+                    entry={pane.entry}
+                    lang={lang}
+                    data={data}
+                    isActive={isActive}
+                  />
                 </div>
-
-                <div className="wk-detail-plate">
-                  <WorkSchematic slug={item.slug} fallbackId={section.id} />
-                </div>
-              </header>
-
-              <div className="wk-detail-divider" aria-hidden="true" />
-
-              {cleanBody ? (
-                <div className="wk-md">
-                  <ReactMarkdown
-                    remarkPlugins={[remarkGfm]}
-                    rehypePlugins={[rehypeRaw]}
-                    components={{
-                      a: ({ node: _node, ...props }) => (
-                        <a {...props} target="_blank" rel="noopener noreferrer" />
-                      ),
-                    }}
-                  >
-                    {cleanBody}
-                  </ReactMarkdown>
-                </div>
-              ) : (
-                <p className="wk-detail-desc">{item.summary || data.detailPlaceholder}</p>
-              )}
-
-              <footer className="wk-detail-foot">
-                <span className="wk-detail-seal-label">
-                  WANG HAO · ME.REDHEARTSECRETMAN.TOP
-                </span>
-                <span className="wk-detail-foot-folio">
-                  {section.no} · {section.title}
-                </span>
-              </footer>
-            </motion.article>
-            </AnimatePresence>
-          </div>
+              </div>
+            )
+          })}
         </div>
       </motion.div>
     </motion.div>

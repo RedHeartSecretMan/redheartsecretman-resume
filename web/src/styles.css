@@ -1039,12 +1039,17 @@ button.tl-dot-btn:focus-visible {
   content: '';
   position: absolute;
   left: 1px;
-  top: 0.68em;
+  top: 0.73em;
   width: 3.5px;
   height: 3.5px;
   border-radius: 50%;
   background: var(--accent);
   opacity: 0.85;
+  transform: translateY(-50%);
+}
+
+.resume[lang='zh'] .tl-points li::before {
+  top: 0.795em;
 }
 
 /* Unified bottom evidence zone: structured ledger first, quiet technology footnote below */
@@ -2082,16 +2087,49 @@ body[data-language='zh'] .seal-caption {
   cursor: default;
 }
 
-.wk-detail-scroll {
+.wk-detail-viewport {
+  position: relative;
   flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.wk-detail-pane {
+  position: absolute;
+  inset: 0;
   overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: rgba(34, 27, 21, 0.22) transparent;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.wk-detail-track {
+.wk-detail-pane[data-phase='enter'] {
+  opacity: 0;
+  transform: translate3d(calc(var(--pane-dir, 1) * 44px), 0, 0);
+  pointer-events: none;
+}
+
+.wk-detail-pane[data-phase='active'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.wk-detail-pane[data-phase='exit'] {
+  opacity: 0;
+  transform: translate3d(calc(var(--pane-dir, 1) * -44px), 0, 0);
+  pointer-events: none;
+  transition-duration: 210ms, 175ms;
+}
+
+.wk-detail-pull {
   will-change: transform;
   backface-visibility: hidden;
 }
@@ -2277,10 +2315,12 @@ body[data-language='zh'] .seal-caption {
   color: var(--ink);
 }
 
-.wk-md h2:has(+ table) {
-  margin-bottom: 0.65em;
-  padding-bottom: 0;
-  border-bottom: none;
+.wk-md h2:has(+ table),
+.wk-md h2:has(+ ul),
+.wk-md h2:has(+ ol) {
+  margin-bottom: 0.55em;
+  padding-bottom: 0.45em;
+  border-bottom: 1px solid rgba(34, 27, 21, 0.14);
 }
 
 .wk-md h2 + table {
@@ -2324,25 +2364,42 @@ body[data-language='zh'] .seal-caption {
 
 .wk-md ul,
 .wk-md ol {
-  margin: 0 0 1.35em;
-  padding-left: 0;
+  margin: 0.35em 0 1.55em;
+  padding: 0;
   list-style: none;
 }
 
 .wk-md li {
   position: relative;
-  padding-left: 20px;
-  margin: 0.62em 0;
+  padding: 11px 0 11px 22px;
+  margin: 0;
+  line-height: 1.82;
+  color: rgba(34, 27, 21, 0.80);
+  border-bottom: 1px solid rgba(34, 27, 21, 0.075);
+  text-wrap: pretty;
+}
+
+.wk-md li:last-child {
+  border-bottom: none;
+  padding-bottom: 4px;
 }
 
 .wk-md li::before {
   content: '';
   position: absolute;
-  left: 0;
-  top: 0.94em;
-  width: 10px;
-  height: 1px;
-  background: rgba(168, 55, 42, 0.58);
+  left: 2px;
+  top: calc(11px + 0.845em);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1.35px solid rgba(168, 55, 42, 0.78);
+  background: transparent;
+  box-sizing: border-box;
+  transform: translateY(-50%);
+}
+
+.wk-detail[lang='en'] .wk-md li::before {
+  top: calc(11px + 0.835em);
 }
 
 .wk-md strong {
@@ -2352,13 +2409,14 @@ body[data-language='zh'] .seal-caption {
 
 .wk-md code {
   font-family: var(--tech);
-  font-size: 0.86em;
-  padding: 0.14em 0.44em;
-  border-radius: 3px;
+  font-size: 0.84em;
+  padding: 0.06em 0.34em;
+  border-radius: 2px;
   background: rgba(34, 27, 21, 0.055);
-  border: 1px solid rgba(34, 27, 21, 0.09);
-  color: #6b2419;
-  white-space: nowrap;
+  border: none;
+  color: #76281c;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .wk-md pre {
@@ -2494,16 +2552,14 @@ body[data-language='zh'] .seal-caption {
 
 /* Focused collection hierarchy: active collection crisp, adjacent peeks softly receded */
 .wk-card {
-  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (min-width: 761px) {
   .wk-card.is-adjacent {
     opacity: 0.38;
-    filter: saturate(0.6);
   }
   .wk-card.is-adjacent:hover {
     opacity: 0.78;
-    filter: saturate(1);
   }
   .wk-card.is-current {
     opacity: 1;
@@ -3110,6 +3166,13 @@ body[data-language='zh'] .seal-caption {
 @media (prefers-reduced-motion: reduce) {
   .about-intro {
     animation: none;
+  }
+  .wk-detail-pane {
+    transition: opacity 120ms ease;
+  }
+  .wk-detail-pane[data-phase='enter'],
+  .wk-detail-pane[data-phase='exit'] {
+    transform: none;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
