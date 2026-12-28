@@ -306,8 +306,31 @@ function AtmosphericMotes({ moodIdxRef }: { moodIdxRef: MutableRefObject<number>
 
 // Sculptural Obsidian Studio Three-Point Lighting
 function Lights({ moodIdxRef }: { moodIdxRef: MutableRefObject<number> }) {
+  const keyLightRef = useRef<THREE.DirectionalLight>(null)
+  const keyTarget = useMemo(() => new THREE.Object3D(), [])
   const rimRef = useRef<THREE.DirectionalLight>(null)
   const targetRim = useMemo(() => new THREE.Color('#f27858'), [])
+
+  useEffect(() => {
+    const light = keyLightRef.current
+    if (!light) return
+    keyTarget.position.set(0, 1.15, -0.7)
+    keyTarget.updateMatrixWorld()
+    light.target = keyTarget
+    light.shadow.camera.left = -2.2
+    light.shadow.camera.right = 2.2
+    light.shadow.camera.top = 2.2
+    light.shadow.camera.bottom = -2.2
+    light.shadow.camera.near = 2.5
+    light.shadow.camera.far = 15.0
+    light.shadow.camera.updateProjectionMatrix()
+    light.shadow.bias = -0.0002
+    light.shadow.normalBias = 0.014
+    light.shadow.radius = 4.5
+    light.shadow.blurSamples = 16
+    light.shadow.intensity = 0.44
+    light.shadow.needsUpdate = true
+  }, [keyTarget])
 
   useFrame((_, dt) => {
     if (!rimRef.current) return
@@ -318,6 +341,7 @@ function Lights({ moodIdxRef }: { moodIdxRef: MutableRefObject<number> }) {
 
   return (
     <>
+      <primitive object={keyTarget} />
       <Env
         intensity={0.34}
         rotationX={0}
@@ -328,20 +352,21 @@ function Lights({ moodIdxRef }: { moodIdxRef: MutableRefObject<number> }) {
         bgBlur={0}
       />
       {/* Soft obsidian-studio ambient balance */}
-      <hemisphereLight args={['#e2dce8', '#15121a', 0.74]} />
+      <hemisphereLight args={['#e6dfd8', '#1e1924', 0.84]} />
       {/* Broad softbox warm-neutral photographic studio key light (Concept B satin modeling) */}
       <directionalLight
-        position={[4.2, 5.2, 5.8]}
-        intensity={2.12}
+        ref={keyLightRef}
+        position={[3.6, 4.3, 6.2]}
+        intensity={1.98}
         color="#ffeedd"
         castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.004}
-        shadow-radius={2.5}
+        shadow-mapSize={[1024, 1024]}
+        shadow-bias={-0.0002}
+        shadow-normalBias={0.014}
+        shadow-radius={4.5}
       />
       {/* Balanced cool optical fill so both cheeks & stickers stay tack-sharp */}
-      <directionalLight position={[-4.5, 3.0, 4.2]} intensity={1.06} color="#d8e0ee" />
+      <directionalLight position={[-4.5, 3.0, 4.2]} intensity={1.14} color="#d8e0ee" />
       {/* Sculptural rim light carving the clay man bun & hair grooves crisply during Hero & 330° Works spin */}
       <directionalLight
         ref={rimRef}

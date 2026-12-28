@@ -178,7 +178,7 @@ export default function App() {
       {/* Fixed Obsidian Darkroom 3D Stage */}
       <div className="scene-bg">
         <Canvas
-          shadows={{ type: THREE.PCFShadowMap }}
+          shadows={{ type: THREE.VSMShadowMap }}
           dpr={[1, 1.5]}
           camera={{ position: [0, 5, 19], fov: 39, near: 0.1, far: 500 }}
           gl={{
