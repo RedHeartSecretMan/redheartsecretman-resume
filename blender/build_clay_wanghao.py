@@ -1264,6 +1264,477 @@ def optimize_and_split_clay_materials(man_obj, base_mat, eye1_c: Vector, eye2_c:
         f"(clay_skin={len(man_obj.data.polygons) - cloth_count}f, clay_cloth={cloth_count}f)",
         flush=True,
     )
+    scrub_cloth_uv_bleed(man_obj)
+    polish_mouth_corner_skin(man_obj)
+
+
+def scrub_cloth_uv_bleed(man_obj):
+    """Eliminate warm skin-gutter bleed & stray SSS values across decimated sweater triangles.
+
+    Post-decimation `tier4` cloth triangles can chord slightly past concave UV island edges into
+    empty UV gutters carrying dilated peach skin albedo and SSS weights. Strictly guards all
+    skin/hair (`mat == 0`) triangles (+2px) and the front-chest Tiger-'王' logo (+3px), then
+    heals only anomalous warm/bright/dark texels inside the remaining cloth zone (+4px ring).
+    """
+    mesh = man_obj.data
+    alb_img = bpy.data.images.get("WangHaoClayAlbedo")
+    if alb_img is None:
+        raise RuntimeError("Missing WangHaoClayAlbedo in blend file")
+    W, H = alb_img.size[0], alb_img.size[1]
+    alb = np.array(alb_img.pixels[:], dtype=np.float32).reshape(H, W, 4)
+    rgb = alb[..., :3].copy()
+
+    n_v = len(mesh.vertices)
+    co = np.empty(n_v * 3, dtype=np.float32)
+    mesh.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+
+    n_l = len(mesh.loops)
+    lv = np.empty(n_l, dtype=np.int32)
+    mesh.loops.foreach_get("vertex_index", lv)
+    uv = np.empty(n_l * 2, dtype=np.float32)
+    mesh.uv_layers.active.data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    lco = co[lv]
+
+    n_p = len(mesh.polygons)
+    poly_mat = np.empty(n_p, dtype=np.int32)
+    poly_s = np.empty(n_p, dtype=np.int32)
+    poly_t = np.empty(n_p, dtype=np.int32)
+    mesh.polygons.foreach_get("material_index", poly_mat)
+    mesh.polygons.foreach_get("loop_start", poly_s)
+    mesh.polygons.foreach_get("loop_total", poly_t)
+
+    def _raster_tris(mask_2d: np.ndarray, tri_starts: np.ndarray):
+        for s in tri_starts:
+            uv_t = uv[s : s + 3]
+            u0, v0 = uv_t[0, 0] * (W - 1), uv_t[0, 1] * (H - 1)
+            u1, v1 = uv_t[1, 0] * (W - 1), uv_t[1, 1] * (H - 1)
+            u2, v2 = uv_t[2, 0] * (W - 1), uv_t[2, 1] * (H - 1)
+            px0 = max(0, int(math.floor(min(u0, u1, u2))))
+            px1 = min(W - 1, int(math.ceil(max(u0, u1, u2))))
+            py0 = max(0, int(math.floor(min(v0, v1, v2))))
+            py1 = min(H - 1, int(math.ceil(max(v0, v1, v2))))
+            if px1 < px0 or py1 < py0 or (px1 - px0) > 512 or (py1 - py0) > 512:
+                continue
+            denom = (v1 - v2) * (u0 - u2) + (u2 - u1) * (v0 - v2)
+            if abs(denom) < 1e-6:
+                continue
+            gx = np.arange(px0, px1 + 1, dtype=np.float32)
+            gy = np.arange(py0, py1 + 1, dtype=np.float32)
+            GX, GY = np.meshgrid(gx, gy)
+            w0 = ((v1 - v2) * (GX - u2) + (u2 - u1) * (GY - v2)) / denom
+            w1 = ((v2 - v0) * (GX - u2) + (u0 - u2) * (GY - v2)) / denom
+            w2 = 1.0 - w0 - w1
+            inside = (w0 >= 0.0) & (w1 >= 0.0) & (w2 >= 0.0)
+            if inside.any():
+                mask_2d[py0 : py1 + 1, px0 : px1 + 1] |= inside
+
+    def _dilate_bool(mask_2d: np.ndarray, iters: int) -> np.ndarray:
+        out = mask_2d.copy()
+        for _ in range(iters):
+            p = np.pad(out, ((1, 1), (1, 1)), mode="constant", constant_values=False)
+            out = (
+                p[:-2, :-2] | p[:-2, 1:-1] | p[:-2, 2:]
+                | p[1:-1, :-2] | p[1:-1, 1:-1] | p[1:-1, 2:]
+                | p[2:, :-2] | p[2:, 1:-1] | p[2:, 2:]
+            )
+        return out
+
+    tri_mask = poly_t == 3
+    skin_starts = poly_s[(poly_mat == 0) & tri_mask]
+    cloth_starts = poly_s[(poly_mat == 1) & tri_mask]
+
+    # Compute cloth triangle centroids in mesh space
+    cloth_c3 = (lco[cloth_starts] + lco[cloth_starts + 1] + lco[cloth_starts + 2]) / 3.0
+    is_logo_tri = (
+        (cloth_c3[:, 1] < -0.05)
+        & (cloth_c3[:, 0] > 0.04) & (cloth_c3[:, 0] < 0.30)
+        & (cloth_c3[:, 2] > -0.48) & (cloth_c3[:, 2] < -0.18)
+    )
+    is_body_tri = (cloth_c3[:, 2] < -0.035) & (~is_logo_tri)
+
+    skin_uv = np.zeros((H, W), dtype=bool)
+    _raster_tris(skin_uv, skin_starts)
+    skin_guard = _dilate_bool(skin_uv, 2)
+
+    logo_uv = np.zeros((H, W), dtype=bool)
+    _raster_tris(logo_uv, cloth_starts[is_logo_tri])
+    logo_guard = _dilate_bool(logo_uv, 3)
+
+    cloth_uv = np.zeros((H, W), dtype=bool)
+    _raster_tris(cloth_uv, cloth_starts[is_body_tri])
+    cloth_clean_zone = _dilate_bool(cloth_uv, 4) & (~skin_guard) & (~logo_guard)
+
+    # Normalized-convolution clean navy knit reference inside cloth_clean_zone
+    rb = rgb[..., 0] - rgb[..., 2]
+    rg = rgb[..., 0] - rgb[..., 1]
+    lum = 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
+    is_clean_navy = cloth_clean_zone & (rb <= 0.005) & (rg <= 0.028) & (lum >= 0.045) & (lum <= 0.18)
+    med_navy = (
+        np.median(rgb[is_clean_navy], axis=0).astype(np.float32)
+        if is_clean_navy.any()
+        else np.array([0.098, 0.092, 0.128], dtype=np.float32)
+    )
+    w_clean = is_clean_navy.astype(np.float32)
+    ref_num = _fast_box_blur_rgb(rgb * w_clean[..., None], 28)
+    ref_den = _fast_box_blur_2d(w_clean, 28)
+    local_navy = np.where(
+        ref_den[..., None] > 0.02,
+        ref_num / np.maximum(ref_den[..., None], 1e-4),
+        med_navy[None, None, :],
+    ).astype(np.float32)
+    # Clamp reference tightly to natural dark navy knit range
+    local_navy = np.clip(
+        local_navy,
+        np.array([0.068, 0.065, 0.092], dtype=np.float32),
+        np.array([0.135, 0.128, 0.168], dtype=np.float32),
+    )
+
+    bad_raw = cloth_clean_zone & ((rb > 0.008) | (rg > 0.032) | (lum > 0.21) | (lum < 0.035))
+    bad_dil = _dilate_bool(bad_raw, 2) & cloth_clean_zone
+    heal_w = np.clip(_fast_box_blur_2d(bad_dil.astype(np.float32), 1) * 1.4, 0.0, 1.0) * cloth_clean_zone.astype(np.float32)
+    healed_px = int((heal_w > 0.05).sum())
+
+    if healed_px > 0:
+        # Preserve tiny organic knit grain by modulating local navy with subtle deterministic hash? Or clean smooth navy:
+        rgb = rgb * (1.0 - heal_w[..., None]) + local_navy * heal_w[..., None]
+        alb[..., :3] = np.clip(rgb, 0.0, 1.0)
+        alb_img.pixels.foreach_set(alb.ravel())
+        alb_img.update()
+        alb_img.pack()
+
+    # Downscale helper by exact block-mean/max for 2K ORM/Normal and 1K SSS
+    def _downscale_max(mask_2d: np.ndarray, tw: int, th: int) -> np.ndarray:
+        fh = H // th
+        fw = W // tw
+        return mask_2d.reshape(th, fh, tw, fw).max(axis=(1, 3))
+
+    def _downscale_mean(arr_2d: np.ndarray, tw: int, th: int) -> np.ndarray:
+        fh = H // th
+        fw = W // tw
+        return arr_2d.reshape(th, fh, tw, fw).mean(axis=(1, 3))
+
+    orm_img = bpy.data.images.get("WangHaoClayORM")
+    if orm_img is not None and healed_px > 0:
+        ow, oh = orm_img.size[0], orm_img.size[1]
+        if W % ow == 0 and H % oh == 0:
+            orm_w = _downscale_mean(heal_w, ow, oh)
+            orm_arr = np.array(orm_img.pixels[:], dtype=np.float32).reshape(oh, ow, 4)
+            orm_arr[..., 1] = orm_arr[..., 1] * (1.0 - orm_w) + 0.86 * orm_w
+            orm_arr[..., 2] = orm_arr[..., 2] * (1.0 - orm_w)
+            orm_img.pixels.foreach_set(orm_arr.ravel())
+            orm_img.update()
+            orm_img.pack()
+
+    nrm_img = bpy.data.images.get("WangHaoClayNormal")
+    if nrm_img is not None and healed_px > 0:
+        nw, nh = nrm_img.size[0], nrm_img.size[1]
+        if W % nw == 0 and H % nh == 0:
+            nrm_w = _downscale_mean(heal_w, nw, nh) * 0.70
+            nrm_arr = np.array(nrm_img.pixels[:], dtype=np.float32).reshape(nh, nw, 4)
+            nrm_flat = np.array([0.5, 0.5, 1.0], dtype=np.float32)
+            nrm_arr[..., :3] = nrm_arr[..., :3] * (1.0 - nrm_w[..., None]) + nrm_flat[None, None, :] * nrm_w[..., None]
+            nrm_img.pixels.foreach_set(nrm_arr.ravel())
+            nrm_img.update()
+            nrm_img.pack()
+
+    sss_img = bpy.data.images.get("WangHaoClaySSSMapBlender")
+    sss_zeroed = 0
+    if sss_img is not None:
+        sw, sh = sss_img.size[0], sss_img.size[1]
+        if W % sw == 0 and H % sh == 0:
+            # Zero SSS strictly inside cloth_clean_zone (never touching skin_guard downscaled!)
+            skin_guard_s = _downscale_max(skin_guard, sw, sh)
+            cloth_zone_s = _downscale_max(cloth_clean_zone, sw, sh) & (~skin_guard_s)
+            sss_arr = np.array(sss_img.pixels[:], dtype=np.float32).reshape(sh, sw, 4)
+            sss_zeroed = int((cloth_zone_s & (sss_arr[..., 0] > 0.01)).sum())
+            sss_arr[..., 0] = np.where(cloth_zone_s, 0.0, sss_arr[..., 0])
+            sss_arr[..., 1] = sss_arr[..., 0]
+            sss_arr[..., 2] = sss_arr[..., 0]
+            sss_arr[..., 3] = 1.0
+            sss_img.pixels.foreach_set(sss_arr.ravel())
+            sss_img.update()
+            sss_img.filepath_raw = str(SSS_PNG_OUT)
+            sss_img.file_format = "PNG"
+            sss_img.save()
+            sss_img.pack()
+            try:
+                subprocess.run(["cwebp", "-q", "94", str(SSS_PNG_OUT), "-o", str(SSS_WEBP_OUT)], check=True, capture_output=True)
+            except Exception:
+                subprocess.run(
+                    [
+                        "uv", "run", "--with", "pillow", "python", "-c",
+                        f"from PIL import Image; Image.open('{SSS_PNG_OUT}').save('{SSS_WEBP_OUT}', 'WEBP', quality=94)"
+                    ],
+                    check=True,
+                )
+            if SSS_PNG_OUT.exists():
+                SSS_PNG_OUT.unlink()
+
+    skin_overlap = int((bad_dil & skin_guard).sum())
+    logo_overlap = int((bad_dil & logo_guard).sum())
+    print(
+        f"[clay:scrub] Healed {healed_px} cloth bleed texels (raw={int(bad_raw.sum())}, "
+        f"med_navy={med_navy.round(3).tolist()}, sss_zeroed={sss_zeroed}, "
+        f"skin_overlap={skin_overlap}, logo_overlap={logo_overlap})",
+        flush=True,
+    )
+
+
+def polish_mouth_corner_skin(man_obj):
+    """Heal baked pigment deposit, normal crease, and UV-gutter bleed at the -X mouth corner (texture-only).
+
+    Strictly preserves 100% of the sculpted clay mesh geometry (0 moved vertices). Operates in 3D
+    barycentric coordinates across `Skin` (`mat == 0`) triangles, followed by masked 1px smoothing
+    and 2px UV-gutter dilation so bilinear filtering reads seamless across the tiny 26x24 UV island.
+    """
+    mesh = man_obj.data
+    alb_img = bpy.data.images.get("WangHaoClayAlbedo")
+    nrm_img = bpy.data.images.get("WangHaoClayNormal")
+    if alb_img is None:
+        raise RuntimeError("Missing WangHaoClayAlbedo in blend file")
+
+    W, H = alb_img.size[0], alb_img.size[1]
+    alb = np.array(alb_img.pixels[:], dtype=np.float32).reshape(H, W, 4)
+    rgb = alb[..., :3].copy()
+
+    n_v = len(mesh.vertices)
+    co = np.empty(n_v * 3, dtype=np.float32)
+    mesh.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+
+    n_l = len(mesh.loops)
+    lv = np.empty(n_l, dtype=np.int32)
+    mesh.loops.foreach_get("vertex_index", lv)
+    uv = np.empty(n_l * 2, dtype=np.float32)
+    mesh.uv_layers.active.data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    lco = co[lv]
+
+    # Dynamically locate the outermost -X dark mouth-slit corner
+    u_px = np.clip((uv[:, 0] * (W - 1)).astype(np.int32), 0, W - 1)
+    v_px = np.clip((uv[:, 1] * (H - 1)).astype(np.int32), 0, H - 1)
+    lrgb = rgb[v_px, u_px]
+    llum = 0.299 * lrgb[:, 0] + 0.587 * lrgb[:, 1] + 0.114 * lrgb[:, 2]
+    lrg = lrgb[:, 0] - lrgb[:, 1]
+
+    in_search = (
+        (lco[:, 0] > -0.135) & (lco[:, 0] < -0.065)
+        & (lco[:, 1] < -0.18)
+        & (lco[:, 2] > 0.245) & (lco[:, 2] < 0.330)
+        & (llum < 0.22)
+    )
+    if in_search.any():
+        slit_pts = lco[in_search]
+        corner = slit_pts[np.argmin(slit_pts[:, 0])].astype(np.float32)
+    else:
+        corner = np.array([-0.10168, -0.25802, 0.28725], dtype=np.float32)
+
+    # Seamless zero-deadzone barycentric albedo + UV-gutter dilation + normal healing (0 moved vertices)
+    ldx = lco[:, 0] - corner[0]
+    ldz = lco[:, 2] - corner[2]
+
+    clean_mask = (
+        (
+            ((ldx > -0.024) & (ldx < -0.011) & (ldz > -0.008) & (ldz < 0.018))
+            | ((ldx > -0.014) & (ldx < 0.006) & (ldz > 0.010) & (ldz < 0.020))
+        )
+        & (lco[:, 1] < -0.24)
+        & (llum > 0.585)
+        & (lrg < 0.315)
+    )
+    if int(clean_mask.sum()) >= 20:
+        A_fit = np.column_stack([np.ones(clean_mask.sum(), dtype=np.float32), ldx[clean_mask], ldz[clean_mask]])
+        coef_rgb = np.stack([
+            np.linalg.lstsq(A_fit, lrgb[clean_mask, c], rcond=None)[0].astype(np.float32)
+            for c in range(3)
+        ], axis=1)
+    else:
+        coef_rgb = np.array([
+            [0.820, 0.541, 0.416],
+            [0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0],
+        ], dtype=np.float32)
+
+    rgb_lo = np.array([0.76, 0.49, 0.37], dtype=np.float32)
+    rgb_hi = np.array([0.86, 0.59, 0.46], dtype=np.float32)
+
+    def _stats_grid(tag: str, cur_rgb: np.ndarray):
+        cur_lrgb = cur_rgb[v_px, u_px]
+        cur_lum = 0.299 * cur_lrgb[:, 0] + 0.587 * cur_lrgb[:, 1] + 0.114 * cur_lrgb[:, 2]
+        cur_rg = cur_lrgb[:, 0] - cur_lrgb[:, 1]
+        zone = (ldx > -0.0085) & (ldx < -0.0005) & (ldz > 0.0015) & (ldz < 0.0085) & (lco[:, 1] < -0.24)
+        if zone.any():
+            print(
+                f"[clay:mouth:{tag}] smudge n={int(zone.sum())} "
+                f"lum=[min={cur_lum[zone].min():.3f}, med={np.median(cur_lum[zone]):.3f}] "
+                f"rg=[med={np.median(cur_rg[zone]):.3f}, max={cur_rg[zone].max():.3f}]",
+                flush=True,
+            )
+
+    _stats_grid("before", rgb)
+
+    n_p = len(mesh.polygons)
+    poly_mat = np.empty(n_p, dtype=np.int32)
+    poly_s = np.empty(n_p, dtype=np.int32)
+    poly_t = np.empty(n_p, dtype=np.int32)
+    mesh.polygons.foreach_get("material_index", poly_mat)
+    mesh.polygons.foreach_get("loop_start", poly_s)
+    mesh.polygons.foreach_get("loop_total", poly_t)
+
+    tri_starts = poly_s[(poly_mat == 0) & (poly_t == 3)]
+    in_loop_box = (
+        (ldx > -0.018) & (ldx < 0.008)
+        & (ldz > -0.003) & (ldz < 0.016)
+        & (lco[:, 1] < -0.240)
+    )
+    sel_tris = tri_starts[in_loop_box[tri_starts] | in_loop_box[tri_starts + 1] | in_loop_box[tri_starts + 2]]
+
+    dx0, dz0 = -0.0035, 0.0046
+    ang = math.radians(34.0)
+    cos_a, sin_a = math.cos(ang), math.sin(ang)
+    ru, rv = 0.0118, 0.0078
+
+    island_cov = np.zeros((H, W), dtype=bool)
+    heal_map = np.zeros((H, W), dtype=np.float32)
+
+    for s in sel_tris:
+        p_tri = lco[s : s + 3]
+        uv_tri = uv[s : s + 3]
+        u0, v0 = uv_tri[0, 0] * (W - 1), uv_tri[0, 1] * (H - 1)
+        u1, v1 = uv_tri[1, 0] * (W - 1), uv_tri[1, 1] * (H - 1)
+        u2, v2 = uv_tri[2, 0] * (W - 1), uv_tri[2, 1] * (H - 1)
+        px0 = max(0, int(math.floor(min(u0, u1, u2))))
+        px1 = min(W - 1, int(math.ceil(max(u0, u1, u2))))
+        py0 = max(0, int(math.floor(min(v0, v1, v2))))
+        py1 = min(H - 1, int(math.ceil(max(v0, v1, v2))))
+        if px1 < px0 or py1 < py0 or (px1 - px0) > 256 or (py1 - py0) > 256:
+            continue
+        denom = (v1 - v2) * (u0 - u2) + (u2 - u1) * (v0 - v2)
+        if abs(denom) < 1e-6:
+            continue
+        gx = np.arange(px0, px1 + 1, dtype=np.float32)
+        gy = np.arange(py0, py1 + 1, dtype=np.float32)
+        GX, GY = np.meshgrid(gx, gy)
+        w0 = ((v1 - v2) * (GX - u2) + (u2 - u1) * (GY - v2)) / denom
+        w1 = ((v2 - v0) * (GX - u2) + (u0 - u2) * (GY - v2)) / denom
+        w2 = 1.0 - w0 - w1
+
+        strict_in = (w0 >= 0.0) & (w1 >= 0.0) & (w2 >= 0.0)
+        if strict_in.any():
+            island_cov[py0 : py1 + 1, px0 : px1 + 1] |= strict_in
+
+        inside = (w0 >= -0.02) & (w1 >= -0.02) & (w2 >= -0.02)
+        if not inside.any():
+            continue
+
+        ys_i, xs_i = np.where(inside)
+        ty = py0 + ys_i
+        tx = px0 + xs_i
+        w0_i = np.clip(w0[inside], 0.0, 1.0)
+        w1_i = np.clip(w1[inside], 0.0, 1.0)
+        w2_i = np.clip(w2[inside], 0.0, 1.0)
+        ws = np.maximum(w0_i + w1_i + w2_i, 1e-6)
+        w0_i /= ws; w1_i /= ws; w2_i /= ws
+
+        P = w0_i[:, None] * p_tri[0] + w1_i[:, None] * p_tri[1] + w2_i[:, None] * p_tri[2]
+        dx = P[:, 0] - corner[0]
+        dz = P[:, 2] - corner[2]
+
+        ddx = dx - dx0
+        ddz = dz - dz0
+        u_rot = ddx * cos_a - ddz * sin_a
+        v_rot = ddx * sin_a + ddz * cos_a
+        w_env = 1.0 - smoothstep(0.38, 1.0, np.hypot(u_rot / ru, v_rot / rv))
+        if not (w_env > 1e-4).any():
+            continue
+
+        cur = rgb[ty, tx]
+        lum = 0.299 * cur[:, 0] + 0.587 * cur[:, 1] + 0.114 * cur[:, 2]
+        rg = cur[:, 0] - cur[:, 1]
+
+        keep_out_slit = smoothstep(0.22, 0.34, lum)
+        keep_out_lip_opening = 1.0 - smoothstep(0.0005, 0.0055, dx) * (1.0 - smoothstep(0.0020, 0.0055, dz))
+        keep_out_lower_lip = smoothstep(-0.0012, 0.0018, dz)
+
+        A_eval = np.column_stack([np.ones_like(dx), dx, dz])
+        clean_rgb = np.clip(A_eval @ coef_rgb, rgb_lo[None, :], rgb_hi[None, :])
+        lum_clean = 0.299 * clean_rgb[:, 0] + 0.587 * clean_rgb[:, 1] + 0.114 * clean_rgb[:, 2]
+        rg_clean = clean_rgb[:, 0] - clean_rgb[:, 1]
+
+        excess = np.maximum(lum_clean - lum, rg - rg_clean)
+        anomaly = smoothstep(0.0, 0.035, excess)
+
+        hw = np.clip(w_env * keep_out_slit * keep_out_lip_opening * keep_out_lower_lip * anomaly * 0.98, 0.0, 0.98)
+        mask_hit = hw > 1e-4
+        if mask_hit.any():
+            ty_h, tx_h, hw_h = ty[mask_hit], tx[mask_hit], hw[mask_hit]
+            rgb[ty_h, tx_h] = rgb[ty_h, tx_h] * (1.0 - hw_h[:, None]) + clean_rgb[mask_hit] * hw_h[:, None]
+            heal_map[ty_h, tx_h] = np.maximum(heal_map[ty_h, tx_h], hw_h)
+
+    healed_px = int((heal_map > 0.02).sum())
+
+    # Gentle 1px anti-staircase blend strictly inside healed safe skin (never pulls dark mouth slit pixels!)
+    if healed_px > 0:
+        cur_lum_full = 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
+        safe_skin = island_cov & (cur_lum_full > 0.34)
+        blend_px = (heal_map > 0.08) & safe_skin
+        if blend_px.any():
+            ys_b, xs_b = np.where(blend_px)
+            w_sum = np.zeros(len(ys_b), dtype=np.float32)
+            c_sum = np.zeros((len(ys_b), 3), dtype=np.float32)
+            for oy in (-1, 0, 1):
+                for ox in (-1, 0, 1):
+                    ny = np.clip(ys_b + oy, 0, H - 1)
+                    nx = np.clip(xs_b + ox, 0, W - 1)
+                    ok = safe_skin[ny, nx].astype(np.float32)
+                    w_sum += ok
+                    c_sum += rgb[ny, nx] * ok[:, None]
+            nbr_avg = c_sum / np.maximum(w_sum[:, None], 1.0)
+            bw = (0.42 * heal_map[ys_b, xs_b])[:, None]
+            rgb[ys_b, xs_b] = rgb[ys_b, xs_b] * (1.0 - bw) + nbr_avg * bw
+
+        # 2px UV-gutter dilation around healed island texels so bilinear/mipmap never pulls stale dark-red gutters
+        filled = island_cov & (heal_map > 0.12)
+        for _ in range(2):
+            src_y, src_x = np.where(filled)
+            if len(src_y) == 0:
+                break
+            new_filled = filled.copy()
+            for oy, ox in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                ny = np.clip(src_y + oy, 0, H - 1)
+                nx = np.clip(src_x + ox, 0, W - 1)
+                can_dil = (~island_cov[ny, nx]) & (~new_filled[ny, nx])
+                if can_dil.any():
+                    rgb[ny[can_dil], nx[can_dil]] = rgb[src_y[can_dil], src_x[can_dil]]
+                    new_filled[ny[can_dil], nx[can_dil]] = True
+            filled = new_filled
+
+        alb[..., :3] = np.clip(rgb, 0.0, 1.0)
+        alb_img.pixels.foreach_set(alb.ravel())
+        alb_img.update()
+        alb_img.pack()
+
+    if nrm_img is not None and healed_px > 0:
+        nw, nh = nrm_img.size[0], nrm_img.size[1]
+        if W % nw == 0 and H % nh == 0:
+            fh, fw = H // nh, W // nw
+            nrm_w = heal_map.reshape(nh, fh, nw, fw).max(axis=(1, 3))
+            nrm_w = np.clip(_fast_box_blur_2d(nrm_w, 1), 0.0, 1.0) * 0.92
+            nrm_arr = np.array(nrm_img.pixels[:], dtype=np.float32).reshape(nh, nw, 4)
+            nrm_flat = np.array([0.5, 0.5, 1.0], dtype=np.float32)
+            nrm_arr[..., :3] = nrm_arr[..., :3] * (1.0 - nrm_w[..., None]) + nrm_flat[None, None, :] * nrm_w[..., None]
+            nrm_img.pixels.foreach_set(nrm_arr.ravel())
+            nrm_img.update()
+            nrm_img.pack()
+
+    _stats_grid("after", rgb)
+    print(
+        f"[clay:mouth] corner={corner.round(5).tolist()} clean_samples={int(clean_mask.sum())} "
+        f"sel_tris={len(sel_tris)} healed_px={healed_px} moved_verts=0",
+        flush=True,
+    )
 
 
 def update_focus_anchors():
