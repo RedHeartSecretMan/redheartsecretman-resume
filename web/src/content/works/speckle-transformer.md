@@ -8,7 +8,7 @@ tagsEn: [Opto-Electronic Adv., Scattering Imaging, Transformer, Non-Local]
 link: https://scholar.google.com/citations?view_op=view_citation&hl=zh-CN&user=DSZT_oUAAAAJ&citation_for_view=DSZT_oUAAAAJ:9yKSN-GCB0IC
 ---
 
-发表于光学领域高水平期刊 **Opto-Electronic Advances (OEA)** 2023 年第 6 卷第 2 期的计算成像研究论文（第 2 作者），聚焦强散射介质后的非局域通用人脸图像重建难题。
+发表于 **Opto-Electronic Advances (OEA)** 2023 年第 6 卷第 2 期的计算成像研究论文（第 2 作者），聚焦强散射介质后的非局域通用人脸图像重建难题。
 
 - **完整题目**：High performance “non-local” generic face reconstruction model using the lightweight Speckle-Transformer (SpT) UNet
 - **作者列表**：Yangyundou Wang, **Hao Wang（王昊）**, Min Gu

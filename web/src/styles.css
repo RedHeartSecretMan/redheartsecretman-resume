@@ -1981,10 +1981,17 @@ body[data-language='zh'] .seal-caption {
 }
 
 .wk-detail-chop {
-  width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transform: translateY(-0.5px);
+}
+
+.wk-detail-chop svg {
+  display: block;
 }
 
 .wk-detail-chop .crest-ink {
@@ -1996,26 +2003,40 @@ body[data-language='zh'] .seal-caption {
 }
 
 .wk-detail-folio-num {
+  display: inline-flex;
+  align-items: center;
+  margin-left: -1px;
   font-family: var(--serif);
   font-style: italic;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: 0.06em;
   color: var(--crimson-ink);
+  transform: translateY(0.5px);
 }
 
 .wk-detail-folio-sep {
-  color: rgba(34, 27, 21, 0.28);
-  font-size: 12px;
+  display: inline-block;
+  width: 1px;
+  height: 12px;
+  margin-right: 2px;
+  background: rgba(34, 27, 21, 0.24);
+  transform: rotate(18deg);
+  flex-shrink: 0;
 }
 
 .wk-detail-folio-cat {
+  display: inline-flex;
+  align-items: center;
   font-family: var(--serif);
   font-size: 14px;
   font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.04em;
   color: var(--ink-muted);
+  transform: translateY(1px);
 }
 
 .wk-detail-controls {
@@ -2025,9 +2046,12 @@ body[data-language='zh'] .seal-caption {
 }
 
 .wk-step-count {
+  display: inline-flex;
+  align-items: center;
   margin-right: 4px;
   font-family: var(--tech);
   font-size: 11px;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.1em;
   color: var(--ink-subtle);
@@ -2113,21 +2137,28 @@ body[data-language='zh'] .seal-caption {
 }
 
 .wk-detail-year {
+  display: inline-flex;
+  align-items: center;
   font-family: var(--serif);
   font-style: italic;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: 0.06em;
   color: var(--crimson-ink);
 }
 
 .wk-detail-role {
+  display: inline-flex;
+  align-items: center;
   font-family: var(--serif);
   font-size: 14px;
   font-weight: 400;
+  line-height: 1;
   letter-spacing: 0.03em;
   color: var(--ink-muted);
+  transform: translateY(0.5px);
 }
 
 .wk-detail-title {
@@ -2150,21 +2181,29 @@ body[data-language='zh'] .seal-caption {
   margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 4px 0;
 }
 
 .wk-ledger-token {
+  display: inline-flex;
+  align-items: center;
   font-family: var(--serif);
   font-size: 13.5px;
   font-weight: 400;
+  line-height: 1.25;
   letter-spacing: 0.03em;
   color: rgba(34, 27, 21, 0.72);
 }
 
 .wk-ledger-sep {
-  margin-inline: 9px;
-  color: rgba(168, 55, 42, 0.48);
+  display: inline-block;
+  width: 1px;
+  height: 10px;
+  margin-inline: 10px;
+  background: rgba(168, 55, 42, 0.36);
+  transform: rotate(18deg);
+  flex-shrink: 0;
 }
 
 .wk-detail-cta-row {
@@ -2384,9 +2423,10 @@ body[data-language='zh'] .seal-caption {
 .wk-detail-doi-link {
   display: inline-block;
   position: relative;
-  padding: 3px 0;
+  padding: 0;
   font-family: var(--serif);
   font-size: 14.5px;
+  line-height: 1.25;
   letter-spacing: 0.03em;
   transition: color 0.2s ease;
 }
@@ -2407,7 +2447,7 @@ body[data-language='zh'] .seal-caption {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: -2px;
   height: 1px;
   transition: background-color 0.2s ease;
 }

@@ -335,9 +335,7 @@ function WorkDetail({
               <TigerCrest size={16} />
             </span>
             <span className="wk-detail-folio-num">{section.no}</span>
-            <span className="wk-detail-folio-sep" aria-hidden="true">
-              /
-            </span>
+            <span className="wk-detail-folio-sep" aria-hidden="true" />
             <span className="wk-detail-folio-cat">{section.title}</span>
           </div>
 
@@ -415,9 +413,7 @@ function WorkDetail({
                       {tags.map((t, i) => (
                         <span key={i} className="wk-ledger-token">
                           {i > 0 && (
-                            <span className="wk-ledger-sep" aria-hidden="true">
-                              /
-                            </span>
+                            <span className="wk-ledger-sep" aria-hidden="true" />
                           )}
                           {t}
                         </span>

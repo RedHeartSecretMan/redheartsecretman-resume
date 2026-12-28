@@ -8,7 +8,7 @@ tagsEn: [Journal of Microscopy, Zernike, Self-Attention, Phase Retrieval]
 link: https://scholar.google.com/citations?view_op=view_citation&hl=zh-CN&user=DSZT_oUAAAAJ&citation_for_view=DSZT_oUAAAAJ:d1gkVwhDpl0C
 ---
 
-发表于显微与光学成像权威期刊 **Journal of Microscopy** 2022 年第 286 卷第 1 期的自适应光学与相位恢复论文（第 2 作者），研究面向光学显微系统的高精度直接像差测定方法。
+发表于 **Journal of Microscopy** 2022 年第 286 卷第 1 期的自适应光学与相位恢复论文（第 2 作者），研究面向光学显微系统的高精度直接像差测定方法。
 
 - **完整题目**：High‐accuracy, direct aberration determination using self‐attention‐armed deep convolutional neural networks
 - **作者列表**：Yangyundou Wang, **Hao Wang（王昊）**, Yiming Li, Chuanfei Hu, Hui Yang, Min Gu

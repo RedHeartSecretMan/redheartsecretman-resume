@@ -8,7 +8,7 @@ tagsEn: [JavaScript, Cordis, Bundles, Harness]
 link: https://github.com/RedHeartSecretMan/dsh-plugins
 ---
 
-DeepSeek Harness 自包含插件目录，已发布 11 个独立版本（最新 `session-title-template`）。每个插件零共享运行时、独立打包安装，避免插件间耦合与升级连带风险。
+DeepSeek Harness 自包含插件目录，每个插件零共享运行时、独立打包安装，避免插件间耦合与升级连带风险。
 
 ## 收录插件
 
@@ -17,7 +17,7 @@ DeepSeek Harness 自包含插件目录，已发布 11 个独立版本（最新 `
 
 <!-- lang:en -->
 
-A self-contained plugin catalog for DeepSeek Harness spanning 11 independent releases (latest `session-title-template`). Every bundle ships independently with zero shared runtime dependencies.
+A self-contained plugin catalog for DeepSeek Harness. Every bundle ships independently with zero shared runtime dependencies.
 
 ## Included Bundles
 

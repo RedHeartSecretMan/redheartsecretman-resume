@@ -8,7 +8,7 @@ tagsEn: [Rust, CUDA, Candle, LLM Inference]
 link: https://github.com/RedHeartSecretMan/vllm-oxide
 ---
 
-用 Rust 写的大语言模型推理引擎，基于 [Candle](https://github.com/huggingface/candle) 和自定义 CUDA kernel，架构参考 nano-vllm 与 vLLM。2026 年 7 月开始，近 300 次提交，正式版已发布。
+用 Rust 写的大语言模型推理引擎，基于 [Candle](https://github.com/huggingface/candle) 和自定义 CUDA kernel，架构参考 nano-vllm 与 vLLM。
 
 ## 支持范围
 
@@ -27,7 +27,7 @@ link: https://github.com/RedHeartSecretMan/vllm-oxide
 
 <!-- lang:en -->
 
-An open-source LLM inference engine written in Rust on top of [Candle](https://github.com/huggingface/candle) and custom CUDA kernels, inspired by nano-vllm and vLLM. Started in July 2026 with nearly 300 commits and a stable release published.
+An open-source LLM inference engine written in Rust on top of [Candle](https://github.com/huggingface/candle) and custom CUDA kernels, inspired by nano-vllm and vLLM.
 
 ## Capabilities
 

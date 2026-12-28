@@ -10,8 +10,6 @@ link: https://github.com/RedHeartSecretMan/dag-skill
 
 在 Git 项目中协调执行已批准的 Spec-and-Ticket 依赖图。Coordinator Agent 负责调度、验收与集成；每个 Execution Agent 一次只认领一个 Ticket，在隔离工作区独立完成实现、验证、重新评审与有界返工。
 
-2026 年 8 月启动，已连续发布 11 个版本。
-
 ## 设计要点
 
 - **唯一确定性索引**：以 `.dag/definition-index.json` 作为 DAG 定义真源，由内置校验脚本确定性检查依赖环、前置关系与字段契约。
@@ -22,8 +20,6 @@ link: https://github.com/RedHeartSecretMan/dag-skill
 <!-- lang:en -->
 
 Coordinates approved Spec-and-Ticket dependency graphs inside Git repositories. A Coordinator Agent manages scheduling, acceptance, and integration while each Execution Agent owns a single Ticket end-to-end—from implementation and verification through fresh review and bounded rework.
-
-Started in August 2026 with eleven tagged releases.
 
 ## Design Highlights
 

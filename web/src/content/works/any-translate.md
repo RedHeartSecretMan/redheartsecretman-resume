@@ -8,7 +8,7 @@ tagsEn: [AngelScript, LLM, PotPlayer, Subtitles]
 link: https://github.com/RedHeartSecretMan/any-translate
 ---
 
-面向 PotPlayer 的单文件 AngelScript 实时字幕翻译插件（**237 项自动化测试全部通过**：231 项契约测试 + 6 项静态检查）。零外部常驻进程，直接放入插件目录即可接入任意 LLM 或自定义 JSON 翻译接口。
+面向 PotPlayer 的单文件 AngelScript 实时字幕翻译插件。零外部常驻进程，直接放入插件目录即可接入任意 LLM 或自定义 JSON 翻译接口。
 
 ## 核心能力
 
@@ -18,7 +18,7 @@ link: https://github.com/RedHeartSecretMan/any-translate
 
 <!-- lang:en -->
 
-A single-file AngelScript real-time subtitle translation plugin for PotPlayer (**237 automated tests passing**: 231 contract + 6 static checks). Drops straight into PotPlayer with zero external daemons.
+A single-file AngelScript real-time subtitle translation plugin for PotPlayer. Drops straight into PotPlayer with zero external daemons.
 
 ## Key Capabilities
 

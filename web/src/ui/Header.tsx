@@ -8,7 +8,7 @@ const NAV_COPY = {
     resume: '履历',
     works: '作品',
     homeSite: '主页',
-    homeAria: '前往王昊主页 (redheartsecretman.top)',
+    homeAria: '前往主页 (redheartsecretman.top)',
     langSwitch: 'EN',
     langAria: 'Switch to English',
     brandAria: '返回顶部',

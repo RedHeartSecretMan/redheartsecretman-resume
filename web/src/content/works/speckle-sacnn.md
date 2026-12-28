@@ -8,7 +8,7 @@ tagsEn: [Optics Express, Self-Attention, Generalization, Memory Effect]
 link: https://scholar.google.com/citations?view_op=view_citation&hl=zh-CN&user=DSZT_oUAAAAJ&citation_for_view=DSZT_oUAAAAJ:u-x6o8ySG0sC
 ---
 
-发表于光学领域经典期刊 **Optics Express** 2021 年第 29 卷第 22 期的散射成像论文（第 3 作者），是王昊 Google Scholar 主页上被引次数最高的代表作之一，系统研究了深度网络在散斑特征提取中的泛化能力。
+发表于 **Optics Express** 2021 年第 29 卷第 22 期的散射成像论文（第 3 作者），系统研究了深度网络在散斑特征提取中的跨介质与跨图案泛化能力。
 
 - **完整题目**：High-generalization deep sparse pattern reconstruction: feature extraction of speckles using self-attention armed convolutional neural networks
 - **作者列表**：Yangyundou Wang, Zhaosu Lin, **Hao Wang（王昊）**, Chuanfei Hu, Hui Yang, Min Gu
@@ -28,7 +28,7 @@ link: https://scholar.google.com/citations?view_op=view_citation&hl=zh-CN&user=D
 
 <!-- lang:en -->
 
-Published in **Optics Express**, Vol. 29, No. 22 (2021), this highly cited paper investigates cross-medium and cross-pattern generalization in deep speckle reconstruction (3rd author).
+Published in **Optics Express**, Vol. 29, No. 22 (2021), this paper investigates cross-medium and cross-pattern generalization in deep speckle reconstruction (3rd author).
 
 - **Full Title**: High-generalization deep sparse pattern reconstruction: feature extraction of speckles using self-attention armed convolutional neural networks
 - **Authors**: Yangyundou Wang, Zhaosu Lin, **Hao Wang**, Chuanfei Hu, Hui Yang, Min Gu

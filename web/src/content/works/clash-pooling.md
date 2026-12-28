@@ -8,7 +8,7 @@ tagsEn: [Python, Mihomo, Proxy, Hot Reload]
 link: https://github.com/RedHeartSecretMan/clash-pooling
 ---
 
-面向 Clash / Mihomo 的自动化地区节点池划分与持续核验工具（已发布 5 个版本）。不轻信订阅节点名称，严格按真实出口 IP 探测结果归类并维护无感热更新。
+面向 Clash / Mihomo 的自动化地区节点池划分与持续核验工具。不轻信订阅节点名称，严格按真实出口 IP 探测结果归类并维护无感热更新。
 
 ## 核心机制
 
@@ -18,7 +18,7 @@ link: https://github.com/RedHeartSecretMan/clash-pooling
 
 <!-- lang:en -->
 
-Automated regional proxy pool partitioning and continuous verification for Clash / Mihomo (five releases published). Classifies nodes strictly by live exit-IP probes rather than provider labels.
+Automated regional proxy pool partitioning and continuous verification for Clash / Mihomo. Classifies nodes strictly by live exit-IP probes rather than provider labels.
 
 ## Mechanics
 

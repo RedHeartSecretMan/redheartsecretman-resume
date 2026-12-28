@@ -10,8 +10,6 @@ link: https://github.com/RedHeartSecretMan/a-share-research-skill
 
 让每个研究数字都带着证券身份、观测时点、来源与计算谱系的 A 股研究 Skill。它将自然语言问题路由到确定性 Python CLI，由 CLI 返回版本化 JSON，再由 Agent 汇总为可核验的研究材料。
 
-2026 年 8 月启动，历经 7 个公开版本（P0 / installed 配置 77 项测试全部通过）。
-
 ## 核心能力
 
 - **二维能力路由与共享契约**：以统一 `run --request` 入口驱动共享的 `evidence / result` 契约，覆盖 A 股单证券研究路径、`market_overview_research@2.0` 固定清单与 ETF 基础行情。
@@ -22,8 +20,6 @@ link: https://github.com/RedHeartSecretMan/a-share-research-skill
 <!-- lang:en -->
 
 An evidence-first A-share research skill that attaches security identity, as-of date, source provenance, and calculation lineage to every figure. Natural-language queries are routed to a deterministic Python CLI emitting versioned JSON, which the agent synthesizes into auditable research notes.
-
-Started in August 2026 and actively shipped across seven releases (77 P0/installed tests passing).
 
 ## Capabilities
 
