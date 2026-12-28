@@ -12,8 +12,8 @@ DeepSeek Harness 自包含插件目录，每个插件零共享运行时、独立
 
 ## 收录插件
 
-- **session-title-template**：提供四标签页命名设置与 `/title` 记录行；内置 512 → 1024 → 2048 梯度预算的角色探测阶梯与显式 `forceRoleless` 模式，兼容会丢弃 system/developer 角色的推理路由。
-- **session-video-intake**：面向模型多模态能力的视频输入适配插件，在进入对话前完成能力探测与媒体格式预处理。
+- **session-title-template**：提供四标签页命名设置与 `/title` 记录行；通过 512 → 1024 → 2048 递增预算探测角色支持情况，并提供 `forceRoleless` 模式兼容忽略 system/developer 角色的推理接口。
+- **session-video-intake**：视频输入适配插件，在请求前探测模型多模态能力并完成媒体格式预处理。
 
 <!-- lang:en -->
 

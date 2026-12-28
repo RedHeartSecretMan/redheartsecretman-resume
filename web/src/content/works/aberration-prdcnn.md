@@ -22,8 +22,8 @@ link: https://scholar.google.com/citations?view_op=view_citation&hl=zh-CN&user=D
 ## 方法与核心结果
 
 - 提出与自适应光学协同的 **相位恢复深度卷积神经网络（PRDCNN）**，直接从强度信息中非迭代地反演光学系统的像差分布。
-- 架构具备**端到端直接计算**特性，无需繁琐的迭代闭环即可实现高精度像差判定。
-- 与同类已有方法相比，PRDCNN 在输出精度上**波动更小、抗噪声鲁棒性更强**，并展现出良好的泛化能力，具备应用于超分辨显微成像系统的潜力。
+- 架构具备**端到端直接计算**特性，无需多步迭代闭环即可实现高精度像差判定。
+- 相比同类方法，PRDCNN 输出波动更小、抗噪鲁棒性更强，可直接用于光学显微系统的像差校正。
 
 <!-- lang:en -->
 
@@ -38,4 +38,4 @@ Published in **Journal of Microscopy**, Vol. 286, No. 1 (2022), this work addres
 
 - Proposed a **phase-retrieval deep convolutional neural network (PRDCNN)** integrated with adaptive optics to infer optical aberrations directly from intensity measurements.
 - Its non-iterative architecture provides **direct aberration estimation** with high accuracy and generalisation capability.
-- Demonstrates **fewer output fluctuations and stronger robustness against noise** compared with comparable existing methods, showing promise for super-resolution microscopy.
+- Demonstrates **lower output variance and stronger noise robustness** than comparable methods for adaptive-optics microscopy.

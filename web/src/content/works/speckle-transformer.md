@@ -23,7 +23,7 @@ link: https://scholar.google.com/citations?view_op=view_citation&hl=zh-CN&user=D
 
 - 提出轻量级 **Speckle-Transformer (SpT) UNet** 非局域模型，将全局自注意力机制与多尺度 UNet 编解码结构相结合，在保持轻量参数规模的同时建模长程散斑相关性。
 - 在重构精度上达到 **皮尔逊相关系数（PCC）超过 0.989、结构相似度（SSIM）超过 0.950**，兼顾了轻量化推理效率与高保真重构质量。
-- 突破了传统 CNN 仅能重建稀疏图案的局限，验证了非局域注意力模型在稠密人脸散斑特征提取中的显著优势。
+- 突破了传统 CNN 仅能重建稀疏图案的局限，验证了非局域注意力在稠密人脸散斑重建上的有效性。
 
 <!-- lang:en -->
 
@@ -38,4 +38,4 @@ Published in **Opto-Electronic Advances (OEA)**, Vol. 6, No. 2 (2023), this pape
 
 - Traditional CNNs are constrained by local convolutional kernels, limiting their ability to model long-range speckle correlations required for spatially dense targets such as human faces.
 - Proposed the lightweight **Speckle-Transformer (SpT) UNet** marrying self-attention non-local feature extraction with multi-scale UNet decoding.
-- Achieved **Pearson Correlation Coefficient (PCC) > 0.989** and **Structural Similarity (SSIM) > 0.950**, demonstrating high reconstruction fidelity with strong computational efficiency.
+- Achieved **Pearson Correlation Coefficient (PCC) > 0.989** and **Structural Similarity (SSIM) > 0.950**, balancing reconstruction fidelity with lightweight inference.

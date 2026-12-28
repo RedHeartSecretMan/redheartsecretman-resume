@@ -144,3 +144,26 @@ test('GitHub Pages deploy workflow runs typecheck, lint, test, and build', () =>
   assert.match(wf, /npm run build/)
   assert.match(wf, /path:\s*web\/dist/)
 })
+
+test('copy stays free of third-person leaks, inflated adjectives, and stale counts', () => {
+  const forbidden = [
+    /Google Scholar\s*主页/,
+    /高水平期刊/,
+    /权威期刊/,
+    /旗舰中文期刊/,
+    /自动化测试全部通过/,
+    /交互式\s*3D\s*个人简历/,
+    /无缝接入/,
+  ]
+  const files = ['web/index.html', 'web/src/ui/Resume.tsx', 'web/src/data/works.ts']
+  const worksDir = path.join(repoDir, 'web/src/content/works')
+  for (const name of fs.readdirSync(worksDir)) {
+    if (name.endsWith('.md')) files.push(`web/src/content/works/${name}`)
+  }
+  for (const rel of files) {
+    const content = read(rel)
+    for (const re of forbidden) {
+      assert.doesNotMatch(content, re, `Disallowed phrasing ${re} found in ${rel}`)
+    }
+  }
+})

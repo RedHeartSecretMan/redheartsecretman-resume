@@ -28,8 +28,8 @@ const RESUME: Record<Lang, { title: string; entries: ResumeEntry[] }> = {
         place: 'Iluvatar CoreX · 天数智芯',
         role: 'AI Application Test Engineer · LLM Serving',
         points: [
-          'Own end-to-end LLM serving verification covering pinned setup, numerical parity, throughput regression, and minimal reproducers.',
-          'Build repeatable verification workflows across vLLM, CUDA, and heterogeneous accelerator stacks.',
+          'Own end-to-end LLM serving verification covering pinned deployment, numerical parity, and throughput regression.',
+          'Build repeatable verification workflows across vLLM, CUDA, and heterogeneous accelerators, turning serving failures into minimal reproducers.',
         ],
         ledgerTitle: 'Highlighted Practice',
         ledger: [
@@ -77,7 +77,7 @@ const RESUME: Record<Lang, { title: string; entries: ResumeEntry[] }> = {
         place: 'Academic Foundations',
         role: 'MSc Electronic Information · BEng Measurement & Control',
         points: [
-          'Built systematic engineering foundations across digital image processing, machine learning, automatic control, and signals & systems.',
+          'Coursework and lab training across digital image processing, machine learning, automatic control, and signals & systems.',
         ],
         ledgerTitle: 'Degrees & Honors',
         ledger: [
@@ -113,8 +113,8 @@ const RESUME: Record<Lang, { title: string; entries: ResumeEntry[] }> = {
         place: '天数智芯 · Iluvatar CoreX',
         role: 'AI 应用测试开发工程师 · 大模型推理服务',
         points: [
-          '负责大模型推理服务的全链路验证，覆盖部署锁定、数值对齐、吞吐回归与最小复现。',
-          '面向 vLLM、CUDA 与异构加速栈建设自动化验证流程，将异常沉淀为可复现工程证据。',
+          '负责大模型推理服务的全链路验证，覆盖版本锁定部署、数值对齐与吞吐回归。',
+          '面向 vLLM、CUDA 与异构加速栈建设自动化验证流程，将异常问题收口为可复现用例。',
         ],
         ledgerTitle: '代表实践',
         ledger: [
@@ -162,7 +162,7 @@ const RESUME: Record<Lang, { title: string; entries: ResumeEntry[] }> = {
         place: '教育背景',
         role: '电子信息硕士 · 测控技术与仪器本科',
         points: [
-          '系统构建数字图像处理、机器学习、自动控制与信号系统等工科理论与实验底座。',
+          '主修数字图像处理、机器学习、自动控制与信号系统，打下算法研发与工程实验基础。',
         ],
         ledgerTitle: '学位与荣誉',
         ledger: [
@@ -178,7 +178,7 @@ const RESUME: Record<Lang, { title: string; entries: ResumeEntry[] }> = {
         place: '独立开源工程',
         role: '开源作者 · 推理引擎与 Agent 工具链',
         points: [
-          '围绕大模型推理底层与可验证 Agent 工作流持续开源，坚持依赖锁定、显式契约与可复现验证。',
+          '围绕大模型推理与 Agent 工具链持续开源，强调版本锁定、显式接口契约与可复现验证。',
         ],
         ledgerTitle: '代表方向',
         ledger: [

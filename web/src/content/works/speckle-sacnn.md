@@ -24,7 +24,7 @@ link: https://scholar.google.com/citations?view_op=view_citation&hl=zh-CN&user=D
 - 构建“一对多”（One-to-All）**自注意力增强卷积神经网络（SACNN）**，同时捕获散斑的局部精细结构与全局相关特征。
 - 在未见过的稀疏图案类型、未见过的玻璃散射片以及未参与训练探测位置上，系统验证了模型的**跨介质与跨位置泛化能力**。
 - 定量实验表明，相比普通卷积神经网络，SACNN 在验证集上的 **PCC、SSIM 与 Jaccard 指数提升均超过 10%**。
-- 在 120 目毛玻璃散射片条件下，实现了**超出光学记忆效应范围 75 倍**的特征重构，为拓展散射成像视场与焦深提供了重要路径。
+- 在 120 目毛玻璃散射片条件下，实现了**超出光学记忆效应范围 75 倍**的特征重构。
 
 <!-- lang:en -->
 
@@ -40,4 +40,4 @@ Published in **Optics Express**, Vol. 29, No. 22 (2021), this paper investigates
 - Developed a **“one-to-all” self-attention armed convolutional neural network (SACNN)** extracting both local and global speckle properties.
 - Demonstrated generalization across **unseen sparse pattern categories, unseen glass diffusers, and untrained detection positions**.
 - Improved validation **PCC, SSIM, and Jaccard index by more than 10%** compared with conventional CNN baselines.
-- Reconstructed features **75 times beyond the optical memory-effect range** through a 120-grit diffuser, advancing extended field-of-view and depth-of-field scattering imaging.
+- Reconstructed features **75× beyond the optical memory-effect range** through a 120-grit diffuser.

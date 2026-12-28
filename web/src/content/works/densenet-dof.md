@@ -17,9 +17,9 @@ link: https://scholar.google.com/citations?view_op=view_citation&hl=zh-CN&user=D
 
 ## 研究问题与动机
 
-光波穿过雾霭、生物组织或粗糙散射介质后形成随机散斑，使传统成像系统的有效焦深显著受限。如何在不同离焦深度与散射条件下保持高保真度的目标信息恢复，是扩展散射成像应用边界的关键课题。
+光波穿过雾霭、生物组织或粗糙散射介质后形成随机散斑，会大幅压缩传统成像系统的有效焦深。如何在不同离焦深度与散射条件下保持高保真度的目标信息恢复，是扩展散射成像应用边界的关键课题。
 
-## 方法与思路
+## 方法与核心结果
 
 - 将具有**密集连接（Dense Connectivity）与跨层特征复用机制**的 **DenseNet** 架构引入散射成像重建任务。
 - 利用密集跨层直连强化浅层局部纹理与深层全局语义之间的梯度传播和特征复用，抑制深度网络训练过程中的特征退化，增强对多离焦平面散斑信息的联合表征能力。
@@ -36,6 +36,6 @@ Published in **Acta Optica Sinica (《光学学报》)**, Vol. 42, No. 4 (2022),
 
 ## Research Highlights
 
-- Random speckle formation through turbid media and defocus dramatically narrows the effective depth of field of conventional optical imaging systems.
+- Random speckle formation through turbid media and defocus narrows the effective depth of field of conventional optical imaging systems.
 - Introduces **DenseNet** with dense cross-layer connectivity and feature reuse into scattering-image reconstruction to strengthen multi-scale feature propagation and alleviate vanishing gradients in deeper architectures.
 - Improves reconstruction robustness across varying defocus planes and scattering conditions, extending the effective depth of field of speckle imaging.

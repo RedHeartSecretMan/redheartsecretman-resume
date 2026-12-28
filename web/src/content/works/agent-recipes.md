@@ -12,9 +12,9 @@ link: https://github.com/RedHeartSecretMan/agent-recipes
 
 ## 核心特性
 
-- **跨平台 Bun + TypeScript 安装器**：重写 `setup` 与 Windows `setup.cmd`，macOS、Linux、Windows 三端仅依赖 Git 与 Bun。
+- **跨平台 Bun + TypeScript 安装器**：提供 `setup` 与 Windows `setup.cmd`，在 macOS、Linux 与 Windows 上仅依赖 Git 与 Bun。
 - **包级 Skill 管理**：支持 `list / add / set / update / remove`、JSON 清单与 JSON Pointer 选择器，并复用按 commit 建立的本地 Git 缓存跳过未变化目录。
-- **统一工程原则与 MCP 清单**：将心智模型、工程实践、文档撰写与会话命名原则沉淀进 `AGENTS.md`，并在 `mcps.json` 声明 Context7、Exa、GitHub 与 Playwright 服务。
+- **统一工程原则与 MCP 清单**：在 `AGENTS.md` 中统一维护工程实践、文档撰写与会话命名规范，并在 `mcps.json` 中声明 Context7、Exa、GitHub 与 Playwright 服务。
 
 <!-- lang:en -->
 
@@ -22,6 +22,6 @@ A single version-controlled repository maintaining global `AGENTS.md` engineerin
 
 ## Highlights
 
-- **Cross-Platform Bun + TypeScript Setup**: Rewrote `setup` (plus `setup.cmd` for Windows) so macOS, Linux, and Windows require only Git and Bun.
-- **Package-Level Skill Management**: Adds `list / add / set / update / remove` with JSON Pointer selectors and per-commit local Git caching to skip unchanged directories.
-- **Unified Rules & MCP Registry**: Codifies mental-model, engineering, documentation, and session-naming standards in `AGENTS.md` alongside declarative `mcps.json` entries for Context7, Exa, GitHub, and Playwright.
+- **Cross-Platform Bun + TypeScript Setup**: Provides a Bun + TypeScript installer (`setup` and `setup.cmd`) requiring only Git and Bun across macOS, Linux, and Windows.
+- **Package-Level Skill Management**: Supports `list / add / set / update / remove` with JSON Pointer selectors and per-commit local Git caching to skip unchanged directories.
+- **Unified Rules & MCP Registry**: Maintains engineering, documentation, and session-naming rules in `AGENTS.md` alongside declarative `mcps.json` entries for Context7, Exa, GitHub, and Playwright.
