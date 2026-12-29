@@ -2272,6 +2272,27 @@ body[data-language='zh'] .seal-caption {
   aspect-ratio: 360 / 170;
 }
 
+.wk-plate-svg text {
+  font-family: var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: 'kern' 1, 'liga' 1;
+}
+
+.wk-plate-svg .plt-tech {
+  font-family: var(--tech);
+  font-variant-numeric: tabular-nums;
+}
+
+.wk-plate-svg .plt-italic {
+  font-style: italic;
+}
+
+.wk-plate-svg .plt-cap {
+  font-size: 9px;
+  letter-spacing: 0.055em;
+  fill: rgba(34, 27, 21, 0.58);
+}
+
 /* Classic fine-press double hairline rule */
 .wk-detail-divider {
   margin: clamp(30px, 4.2vh, 44px) 0 clamp(28px, 3.8vh, 38px);

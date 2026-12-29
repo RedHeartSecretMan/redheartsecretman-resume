@@ -448,20 +448,100 @@ export function WorkSchematic({
 }) {
   const K = PAPER_INK
 
+  if (slug === 'vllm-oxide') {
+    const lanes = [
+      { y: 30, label: 'R0', pW: 20, dW: 40 },
+      { y: 48, label: 'R1', pW: 14, dW: 50 },
+      { y: 66, label: 'R2', pW: 26, dW: 28 },
+      { y: 84, label: 'R3', pW: 18, dW: 44 },
+    ]
+    const kvBlocks = [
+      { col: 0, row: 0, shared: true },
+      { col: 1, row: 0, shared: true },
+      { col: 2, row: 0, shared: false },
+      { col: 3, row: 0, shared: false },
+      { col: 0, row: 1, shared: true },
+      { col: 1, row: 1, shared: false },
+      { col: 2, row: 1, shared: false },
+      { col: 3, row: 1, shared: false },
+    ]
+    return (
+      <svg className="wk-plate-svg" viewBox="0 0 360 170" fill="none" aria-hidden="true">
+        {lanes.map((lane) => (
+          <g key={lane.label} transform={`translate(0, ${lane.y})`}>
+            <text
+              x="16"
+              y="5"
+              fill={K.muted}
+              fontSize="8.2"
+              dominantBaseline="central"
+              className="plt-tech"
+            >
+              {lane.label}
+            </text>
+            <rect x="34" y="1" width={lane.pW} height="8" rx="1.5" fill={K.indigoWash} stroke={K.indigo} strokeWidth="0.95" />
+            <rect x={36 + lane.pW} y="1" width={lane.dW} height="8" rx="1.5" fill={K.vermilionWash} stroke={K.vermilion} strokeWidth="0.95" />
+            <line x1={38 + lane.pW + lane.dW} y1="5" x2="112" y2="5" stroke={K.hair} strokeDasharray="2 2.5" strokeWidth="0.9" />
+          </g>
+        ))}
+        <text x="68" y="114" textAnchor="middle" fill={K.muted} fontSize="9.2">
+          Continuous Batch
+        </text>
+
+        <g transform="translate(114, 30)">
+          {kvBlocks.map((b) => (
+            <rect
+              key={`${b.row}-${b.col}`}
+              x={b.col * 20}
+              y={b.row * 34}
+              width="16"
+              height="26"
+              rx="2"
+              fill={b.shared ? K.indigoWash : b.col === 3 && b.row === 1 ? K.wash : K.vermilionWash}
+              stroke={b.shared ? K.indigo : b.col === 3 && b.row === 1 ? K.hair : K.vermilion}
+              strokeWidth="1.05"
+            />
+          ))}
+          <text x="38" y="84" textAnchor="middle" fill={K.indigo} fontSize="9.2">
+            Paged KV
+          </text>
+        </g>
+
+        <line x1="202" y1="22" x2="202" y2="126" stroke={K.hair} strokeDasharray="2.5 3.5" />
+        <g transform="translate(216, 28)">
+          <text x="0" y="12" fill={K.vermilion} fontSize="10.5" fontWeight="600" letterSpacing="0.03em">
+            Paged KV · Rust
+          </text>
+          <line x1="0" y1="21" x2="128" y2="21" stroke={K.hair} />
+          <text x="0" y="42" fill={K.muted} fontSize="8" className="plt-tech">STACK</text>
+          <text x="42" y="42" fill={K.ink} fontSize="9.5">Candle · CUDA</text>
+          <text x="0" y="62" fill={K.muted} fontSize="8" className="plt-tech">BATCH</text>
+          <text x="42" y="62" fill={K.ochre} fontSize="9.5">Chunked · CoW</text>
+          <text x="0" y="82" fill={K.muted} fontSize="8" className="plt-tech">4-REQ</text>
+          <text x="42" y="82" fill={K.indigo} fontSize="9.5" fontWeight="600">115.82 tok/s</text>
+        </g>
+
+        <text x="180" y="156" textAnchor="middle" className="plt-cap">
+          Qwen3-0.6B · BF16 · Continuous Batching
+        </text>
+      </svg>
+    )
+  }
+
   if (slug === 'a-share-research-skill') {
     return (
       <svg className="wk-plate-svg" viewBox="0 0 360 170" fill="none" aria-hidden="true">
         {[34, 68, 102].map((y) => (
-          <line key={y} x1="16" y1={y} x2="204" y2={y} stroke={K.hair} strokeDasharray="2.5 4" />
+          <line key={y} x1="16" y1={y} x2="190" y2={y} stroke={K.hair} strokeDasharray="2.5 4" />
         ))}
         {[
-          { x: 30, hi: 52, lo: 106, top: 68, bot: 96, up: true },
-          { x: 54, hi: 48, lo: 94, top: 58, bot: 82, up: false },
-          { x: 78, hi: 42, lo: 88, top: 50, bot: 78, up: true },
-          { x: 102, hi: 34, lo: 78, top: 44, bot: 66, up: true },
-          { x: 126, hi: 40, lo: 86, top: 52, bot: 74, up: false },
-          { x: 150, hi: 28, lo: 72, top: 38, bot: 62, up: true },
-          { x: 174, hi: 22, lo: 62, top: 30, bot: 52, up: true },
+          { x: 28, hi: 52, lo: 106, top: 68, bot: 96, up: true },
+          { x: 52, hi: 48, lo: 94, top: 58, bot: 82, up: false },
+          { x: 76, hi: 42, lo: 88, top: 50, bot: 78, up: true },
+          { x: 100, hi: 34, lo: 78, top: 44, bot: 66, up: true },
+          { x: 124, hi: 40, lo: 86, top: 52, bot: 74, up: false },
+          { x: 148, hi: 28, lo: 72, top: 38, bot: 62, up: true },
+          { x: 172, hi: 22, lo: 62, top: 30, bot: 52, up: true },
         ].map((c, idx) => (
           <g key={idx}>
             <line x1={c.x} y1={c.hi} x2={c.x} y2={c.lo} stroke={c.up ? K.vermilion : K.indigo} strokeWidth="1.25" />
@@ -478,19 +558,23 @@ export function WorkSchematic({
             />
           </g>
         ))}
-        <line x1="216" y1="22" x2="216" y2="124" stroke={K.hair} strokeDasharray="2.5 3.5" />
-        <g transform="translate(230, 22)">
-          <text x="0" y="14" fill={K.vermilion} fontSize="8.5" fontFamily="monospace" letterSpacing="1.4" fontWeight="600">
-            PROVENANCE
+        <line x1="204" y1="22" x2="204" y2="126" stroke={K.hair} strokeDasharray="2.5 3.5" />
+        <g transform="translate(218, 28)">
+          <text x="0" y="12" fill={K.vermilion} fontSize="10.5" fontWeight="600" letterSpacing="0.03em">
+            Provenance
           </text>
-          <line x1="0" y1="22" x2="112" y2="22" stroke={K.hair} />
-          <text x="0" y="42" fill={K.ink} fontSize="9" fontFamily="monospace">ID   FAIL-CLOSED</text>
-          <text x="0" y="61" fill={K.muted} fontSize="9" fontFamily="monospace">DATE AS-OF VER.</text>
-          <text x="0" y="80" fill={K.indigo} fontSize="9" fontFamily="monospace" fontWeight="600">GATE SUPPORTED</text>
-          <text x="0" y="99" fill={K.ochre} fontSize="8.5" fontFamily="monospace">VERIFIED CLI</text>
+          <line x1="0" y1="21" x2="126" y2="21" stroke={K.hair} />
+          <text x="0" y="42" fill={K.muted} fontSize="8" className="plt-tech">ID</text>
+          <text x="40" y="42" fill={K.ink} fontSize="9.5">Fail-Closed</text>
+          <text x="0" y="61" fill={K.muted} fontSize="8" className="plt-tech">DATE</text>
+          <text x="40" y="61" fill={K.muted} fontSize="9.5">As-Of Stamped</text>
+          <text x="0" y="80" fill={K.muted} fontSize="8" className="plt-tech">GATE</text>
+          <text x="40" y="80" fill={K.indigo} fontSize="9.5" fontWeight="600">Supported</text>
+          <text x="0" y="99" fill={K.muted} fontSize="8" className="plt-tech">CLI</text>
+          <text x="40" y="99" fill={K.ochre} fontSize="9.5">Evidence First</text>
         </g>
-        <text x="16" y="150" fill={K.muted} fontSize="8.5" fontFamily="monospace" letterSpacing="1.5">
-          EVIDENCE / RESULT CONTRACT
+        <text x="180" y="156" textAnchor="middle" className="plt-cap">
+          Deterministic A-Share Evidence Contract
         </text>
       </svg>
     )
@@ -499,10 +583,10 @@ export function WorkSchematic({
   if (slug === 'vllm-dsf-rearguard') {
     return (
       <svg className="wk-plate-svg" viewBox="0 0 360 170" fill="none" aria-hidden="true">
-        <g transform="translate(18, 26)">
+        <g transform="translate(18, 28)">
           {[0, 1].map((row) =>
             [0, 1, 2, 3].map((col) => (
-              <g key={`${row}-${col}`} transform={`translate(${col * 46}, ${row * 46})`}>
+              <g key={`${row}-${col}`} transform={`translate(${col * 44}, ${row * 44})`}>
                 <rect
                   width="36"
                   height="34"
@@ -511,28 +595,40 @@ export function WorkSchematic({
                   stroke={row === 0 ? K.indigo : K.vermilion}
                   strokeWidth="1.15"
                 />
-                <text x="18" y="20" textAnchor="middle" fill={K.ink} fontSize="8.5" fontFamily="monospace" fontWeight="600">
+                <text
+                  x="18"
+                  y="17"
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fill={K.ink}
+                  fontSize="8.5"
+                  fontWeight="600"
+                  className="plt-tech"
+                >
                   A{row * 4 + col}
                 </text>
               </g>
             ))
           )}
-          {[18, 64, 110, 156].map((x) => (
-            <line key={x} x1={x} y1="34" x2={x} y2="46" stroke={K.subtle} strokeWidth="1.1" />
+          {[18, 62, 106, 150].map((x) => (
+            <line key={x} x1={x} y1="34" x2={x} y2="44" stroke={K.subtle} strokeWidth="1.1" />
           ))}
         </g>
-        <line x1="208" y1="24" x2="208" y2="122" stroke={K.hair} strokeDasharray="2.5 3.5" />
-        <g transform="translate(224, 30)">
-          <text x="0" y="14" fill={K.vermilion} fontSize="9" fontFamily="monospace" fontWeight="700" letterSpacing="0.8">
-            1M CONTEXT
+        <line x1="202" y1="22" x2="202" y2="126" stroke={K.hair} strokeDasharray="2.5 3.5" />
+        <g transform="translate(216, 28)">
+          <text x="0" y="12" fill={K.vermilion} fontSize="10.5" fontWeight="600" letterSpacing="0.03em">
+            1M Context
           </text>
-          <line x1="0" y1="22" x2="114" y2="22" stroke={K.hair} />
-          <text x="0" y="42" fill={K.ink} fontSize="9" fontFamily="monospace">TP4 / DP2 / EP8</text>
-          <text x="0" y="61" fill={K.ochre} fontSize="9" fontFamily="monospace">723/723 MATRIX</text>
-          <text x="0" y="80" fill={K.indigo} fontSize="9" fontFamily="monospace" fontWeight="600">GPQA 91.54%</text>
+          <line x1="0" y1="21" x2="128" y2="21" stroke={K.hair} />
+          <text x="0" y="42" fill={K.muted} fontSize="8" className="plt-tech">TOPO</text>
+          <text x="46" y="42" fill={K.ink} fontSize="8.6" className="plt-tech">TP4 · DP2 · EP8</text>
+          <text x="0" y="62" fill={K.muted} fontSize="8" className="plt-tech">MATRIX</text>
+          <text x="46" y="62" fill={K.ochre} fontSize="9.5">723 / 723 Pass</text>
+          <text x="0" y="82" fill={K.muted} fontSize="8" className="plt-tech">GPQA</text>
+          <text x="46" y="82" fill={K.indigo} fontSize="9.5" fontWeight="600">91.54%</text>
         </g>
-        <text x="18" y="150" fill={K.muted} fontSize="8.5" fontFamily="monospace" letterSpacing="1.4">
-          8× A100 SXM4 80GB · SHA256 GUARDED
+        <text x="180" y="156" textAnchor="middle" className="plt-cap">
+          8× A100 SXM4 80GB · SHA-256 Guarded
         </text>
       </svg>
     )
@@ -541,24 +637,36 @@ export function WorkSchematic({
   if (slug === 'dag-skill') {
     return (
       <svg className="wk-plate-svg" viewBox="0 0 360 170" fill="none" aria-hidden="true">
-        <line x1="20" y1="78" x2="340" y2="78" stroke={K.hair} strokeDasharray="3 5" />
+        <line x1="20" y1="66" x2="340" y2="66" stroke={K.hair} strokeDasharray="3 5" />
         <g stroke={K.indigo} strokeOpacity="0.78" strokeWidth="1.35">
-          <path d="M 56 78 C 86 78, 94 42, 128 42" />
-          <path d="M 56 78 C 86 78, 94 114, 128 114" />
-          <path d="M 148 42 C 180 42, 186 64, 214 70" />
-          <path d="M 148 114 C 180 114, 186 92, 214 86" />
-          <path d="M 236 78 L 296 78" stroke={K.vermilion} strokeWidth="1.65" />
+          <path d="M 56 66 C 86 66, 94 33, 122 33" />
+          <path d="M 56 66 C 86 66, 94 99, 122 99" />
+          <path d="M 150 33 C 180 33, 186 52, 214 58" />
+          <path d="M 150 99 C 180 99, 186 80, 214 74" />
+          <path d="M 242 66 L 296 66" stroke={K.vermilion} strokeWidth="1.65" />
         </g>
-        <circle cx="46" cy="78" r="10" fill={K.paper} stroke={K.ink} strokeWidth="1.35" />
-        <circle cx="46" cy="78" r="3" fill={K.ink} />
-        <rect x="122" y="31" width="28" height="22" rx="3" fill={K.paper} stroke={K.ochre} strokeWidth="1.25" />
-        <rect x="122" y="103" width="28" height="22" rx="3" fill={K.paper} stroke={K.indigo} strokeWidth="1.25" />
-        <polygon points="224,60 242,78 224,96 206,78" fill={K.vermilionWash} stroke={K.vermilion} strokeWidth="1.4" />
-        <circle cx="224" cy="78" r="3.4" fill={K.vermilion} />
-        <circle cx="310" cy="78" r="13" fill={K.paper} stroke={K.ink} strokeWidth="1.35" />
-        <path d="M 304 78 L 308 82 L 317 73" stroke={K.vermilion} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-        <text x="20" y="150" fill={K.muted} fontSize="8.5" fontFamily="monospace" letterSpacing="1.5">
-          SPEC → TICKET DAG → CAS GATE
+        <circle cx="46" cy="66" r="10" fill={K.paper} stroke={K.ink} strokeWidth="1.35" />
+        <circle cx="46" cy="66" r="3" fill={K.ink} />
+        <rect x="122" y="22" width="28" height="22" rx="3" fill={K.paper} stroke={K.ochre} strokeWidth="1.25" />
+        <text x="136" y="33" textAnchor="middle" dominantBaseline="central" fill={K.ochre} fontSize="8.2" fontWeight="600" className="plt-tech">
+          T1
+        </text>
+        <rect x="122" y="88" width="28" height="22" rx="3" fill={K.paper} stroke={K.indigo} strokeWidth="1.25" />
+        <text x="136" y="99" textAnchor="middle" dominantBaseline="central" fill={K.indigo} fontSize="8.2" fontWeight="600" className="plt-tech">
+          T2
+        </text>
+        <polygon points="224,48 242,66 224,84 206,66" fill={K.vermilionWash} stroke={K.vermilion} strokeWidth="1.4" />
+        <circle cx="224" cy="66" r="3.4" fill={K.vermilion} />
+        <circle cx="310" cy="66" r="13" fill={K.paper} stroke={K.ink} strokeWidth="1.35" />
+        <path d="M 304 66 L 308 70 L 317 61" stroke={K.vermilion} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+
+        <text x="46" y="126" textAnchor="middle" fill={K.muted} fontSize="9.2">Spec</text>
+        <text x="136" y="126" textAnchor="middle" fill={K.muted} fontSize="9.2">Tickets</text>
+        <text x="224" y="126" textAnchor="middle" fill={K.vermilion} fontSize="9.2">CAS Gate</text>
+        <text x="310" y="126" textAnchor="middle" fill={K.ink} fontSize="9.2">Accept</text>
+
+        <text x="180" y="156" textAnchor="middle" className="plt-cap">
+          Spec → Ticket DAG → Isolated Review
         </text>
       </svg>
     )
@@ -567,22 +675,22 @@ export function WorkSchematic({
   if (slug === 'dsh-plugins') {
     return (
       <svg className="wk-plate-svg" viewBox="0 0 360 170" fill="none" aria-hidden="true">
-        <rect x="20" y="24" width="146" height="94" rx="4" fill={K.wash} stroke={K.vermilion} strokeOpacity="0.62" strokeWidth="1.15" />
-        <text x="34" y="46" fill={K.ink} fontSize="9.5" fontFamily="monospace" fontWeight="700">title-template</text>
-        <text x="34" y="65" fill={K.ochre} fontSize="8.5" fontFamily="monospace">512 → 1024 → 2048</text>
-        <text x="34" y="83" fill={K.muted} fontSize="8.5" fontFamily="monospace">forceRoleless</text>
-        <line x1="34" y1="96" x2="108" y2="96" stroke={K.vermilion} strokeOpacity="0.45" />
-        <text x="34" y="109" fill={K.vermilion} fontSize="8" fontFamily="monospace" letterSpacing="0.6">session-title</text>
+        <rect x="18" y="22" width="152" height="102" rx="4" fill={K.wash} stroke={K.vermilion} strokeOpacity="0.62" strokeWidth="1.15" />
+        <text x="32" y="46" fill={K.ink} fontSize="9.8" fontWeight="600" className="plt-tech">title-template</text>
+        <text x="32" y="68" fill={K.ochre} fontSize="8.8" className="plt-tech">512 → 1024 → 2048</text>
+        <text x="32" y="87" fill={K.muted} fontSize="8.6" className="plt-tech">forceRoleless</text>
+        <line x1="32" y1="99" x2="118" y2="99" stroke={K.vermilion} strokeOpacity="0.45" />
+        <text x="32" y="113" fill={K.vermilion} fontSize="9" className="plt-italic">Session Title Hook</text>
 
-        <rect x="192" y="24" width="146" height="94" rx="4" fill={K.indigoWash} stroke={K.indigo} strokeOpacity="0.58" strokeWidth="1.15" />
-        <text x="206" y="46" fill={K.ink} fontSize="9.5" fontFamily="monospace" fontWeight="700">video-intake</text>
-        <text x="206" y="65" fill={K.indigo} fontSize="8.5" fontFamily="monospace">CAPABILITY PROBE</text>
-        <text x="206" y="83" fill={K.muted} fontSize="8.5" fontFamily="monospace">ISOLATED BUNDLE</text>
-        <line x1="206" y1="96" x2="282" y2="96" stroke={K.indigo} strokeOpacity="0.42" />
-        <text x="206" y="109" fill={K.indigo} fontSize="8" fontFamily="monospace" letterSpacing="0.6">ZERO SHARED</text>
+        <rect x="190" y="22" width="152" height="102" rx="4" fill={K.indigoWash} stroke={K.indigo} strokeOpacity="0.58" strokeWidth="1.15" />
+        <text x="204" y="46" fill={K.ink} fontSize="9.8" fontWeight="600" className="plt-tech">video-intake</text>
+        <text x="204" y="68" fill={K.indigo} fontSize="9.5">Capability Probe</text>
+        <text x="204" y="87" fill={K.muted} fontSize="9.5">Isolated Bundle</text>
+        <line x1="204" y1="99" x2="290" y2="99" stroke={K.indigo} strokeOpacity="0.42" />
+        <text x="204" y="113" fill={K.indigo} fontSize="9" className="plt-italic">Zero Shared Runtime</text>
 
-        <text x="20" y="150" fill={K.muted} fontSize="8.5" fontFamily="monospace" letterSpacing="1.4">
-          CORDIS · SELF-CONTAINED DSH BUNDLES
+        <text x="180" y="156" textAnchor="middle" className="plt-cap">
+          Cordis · Self-Contained DSH Bundles
         </text>
       </svg>
     )
@@ -591,25 +699,33 @@ export function WorkSchematic({
   if (slug === 'agent-recipes') {
     return (
       <svg className="wk-plate-svg" viewBox="0 0 360 170" fill="none" aria-hidden="true">
-        <rect x="20" y="44" width="104" height="66" rx="4" fill={K.vermilionWash} stroke={K.vermilion} strokeWidth="1.25" />
-        <text x="72" y="68" textAnchor="middle" fill={K.ink} fontSize="9.5" fontFamily="monospace" fontWeight="700">AGENTS.md</text>
-        <text x="72" y="84" textAnchor="middle" fill={K.ochre} fontSize="8.5" fontFamily="monospace">skills · mcps</text>
-        <text x="72" y="99" textAnchor="middle" fill={K.muted} fontSize="8" fontFamily="monospace">Bun / TS</text>
+        <rect x="20" y="42" width="108" height="68" rx="4" fill={K.vermilionWash} stroke={K.vermilion} strokeWidth="1.25" />
+        <text x="74" y="62" textAnchor="middle" dominantBaseline="central" fill={K.ink} fontSize="9.8" fontWeight="600" className="plt-tech">
+          AGENTS.md
+        </text>
+        <text x="74" y="79" textAnchor="middle" dominantBaseline="central" fill={K.ochre} fontSize="8.4" className="plt-tech">
+          skills · mcps
+        </text>
+        <text x="74" y="95" textAnchor="middle" dominantBaseline="central" fill={K.muted} fontSize="8.8" className="plt-italic">
+          Bun · TypeScript
+        </text>
         {[
-          { y: 28, label: 'CODEX' },
-          { y: 56, label: 'CLAUDE' },
-          { y: 84, label: 'DSH' },
-          { y: 112, label: 'CURSOR' },
+          { y: 22, label: 'Codex' },
+          { y: 50, label: 'Claude' },
+          { y: 78, label: 'DSH' },
+          { y: 106, label: 'Cursor' },
         ].map((t) => (
           <g key={t.label}>
-            <path d={`M 124 77 C 164 77, 178 ${t.y + 9}, 224 ${t.y + 9}`} stroke={K.subtle} strokeWidth="1.2" />
-            <rect x="224" y={t.y - 2} width="108" height="22" rx="3" fill={K.wash} stroke={K.hair} strokeWidth="1" />
-            <circle cx="236" cy={t.y + 9} r="2.6" fill={K.indigo} />
-            <text x="247" y={t.y + 12} fill={K.ink} fontSize="9" fontFamily="monospace" letterSpacing="1">{t.label}</text>
+            <path d={`M 128 76 C 166 76, 180 ${t.y + 11}, 224 ${t.y + 11}`} stroke={K.subtle} strokeWidth="1.2" />
+            <rect x="224" y={t.y} width="108" height="22" rx="3" fill={K.wash} stroke={K.hair} strokeWidth="1" />
+            <circle cx="238" cy={t.y + 11} r="2.6" fill={K.indigo} />
+            <text x="250" y={t.y + 11} dominantBaseline="central" fill={K.ink} fontSize="9.8" letterSpacing="0.06em">
+              {t.label}
+            </text>
           </g>
         ))}
-        <text x="20" y="154" fill={K.muted} fontSize="8.5" fontFamily="monospace" letterSpacing="1.4">
-          COMMIT-PINNED SKILLS · CROSS-HARNESS
+        <text x="180" y="156" textAnchor="middle" className="plt-cap">
+          Commit-Pinned Skills · Cross-Harness Sync
         </text>
       </svg>
     )
@@ -628,36 +744,42 @@ export function WorkSchematic({
           ].map(([cx, cy, r], i) => (
             <circle key={i} cx={cx} cy={cy} r={r} fill={i % 3 === 0 ? K.vermilion : K.ink} fillOpacity={i % 3 === 0 ? 0.85 : 0.62} />
           ))}
-          <text x="37" y="92" textAnchor="middle" fill={K.muted} fontSize="8" fontFamily="monospace" letterSpacing="0.8">SPECKLE</text>
+          <text x="37" y="94" textAnchor="middle" fill={K.muted} fontSize="9.5">
+            Speckle
+          </text>
         </g>
 
-        <line x1="100" y1="63" x2="132" y2="63" stroke={K.subtle} strokeWidth="1.25" strokeDasharray="2.5 3" />
+        <line x1="100" y1="63" x2="130" y2="63" stroke={K.subtle} strokeWidth="1.25" strokeDasharray="2.5 3" />
 
-        <g transform="translate(138, 30)">
-          <rect width="84" height="66" rx="3" fill={K.vermilionWash} stroke={K.vermilion} strokeWidth="1.2" />
-          {/* Delicate non-local self-attention arcs inside transformer block */}
-          <path d="M 12 52 Q 42 36 72 52" stroke={K.vermilion} strokeOpacity="0.35" strokeWidth="0.85" />
-          <path d="M 12 16 Q 42 30 72 16" stroke={K.indigo} strokeOpacity="0.35" strokeWidth="0.85" />
-          <text x="42" y="33" textAnchor="middle" fill={K.ink} fontSize="9.5" fontFamily="monospace" fontWeight="700">SpT-UNet</text>
-          <text x="42" y="47" textAnchor="middle" fill={K.vermilion} fontSize="7.5" fontFamily="monospace" letterSpacing="0.8">NON-LOCAL</text>
+        <g transform="translate(136, 30)">
+          <rect width="88" height="66" rx="3" fill={K.vermilionWash} stroke={K.vermilion} strokeWidth="1.2" />
+          <path d="M 12 52 Q 44 36 76 52" stroke={K.vermilion} strokeOpacity="0.35" strokeWidth="0.85" />
+          <path d="M 12 16 Q 44 30 76 16" stroke={K.indigo} strokeOpacity="0.35" strokeWidth="0.85" />
+          <text x="44" y="28" textAnchor="middle" dominantBaseline="central" fill={K.ink} fontSize="10.2" fontWeight="600">
+            SpT-UNet
+          </text>
+          <text x="44" y="43" textAnchor="middle" dominantBaseline="central" fill={K.vermilion} fontSize="9" className="plt-italic">
+            Non-Local
+          </text>
         </g>
 
-        <line x1="228" y1="63" x2="258" y2="63" stroke={K.vermilion} strokeWidth="1.4" />
+        <line x1="230" y1="63" x2="260" y2="63" stroke={K.vermilion} strokeWidth="1.4" />
 
-        <g transform="translate(264, 26)">
+        <g transform="translate(266, 26)">
           <rect width="74" height="74" rx="3" fill={K.wash} stroke={K.indigo} strokeOpacity="0.52" strokeWidth="1" />
-          {/* Precision topographic harmonic reconstruction contours (replaces cartoon smiley) */}
           <line x1="37" y1="10" x2="37" y2="64" stroke={K.hair} strokeDasharray="2 3" />
           <line x1="10" y1="37" x2="64" y2="37" stroke={K.hair} strokeDasharray="2 3" />
           <ellipse cx="37" cy="37" rx="22" ry="26" stroke={K.ink} strokeOpacity="0.72" strokeWidth="1.1" />
           <ellipse cx="37" cy="37" rx="14" ry="18" stroke={K.indigo} strokeOpacity="0.8" strokeWidth="1.1" />
           <ellipse cx="37" cy="37" rx="6.5" ry="9" stroke={K.vermilion} strokeWidth="1.25" />
           <circle cx="37" cy="37" r="1.8" fill={K.vermilion} />
-          <text x="37" y="92" textAnchor="middle" fill={K.indigo} fontSize="8" fontFamily="monospace" letterSpacing="0.8">PCC &gt; 0.989</text>
+          <text x="37" y="94" textAnchor="middle" fill={K.indigo} fontSize="9.5">
+            PCC &gt; 0.989
+          </text>
         </g>
 
-        <text x="20" y="150" fill={K.muted} fontSize="8.5" fontFamily="monospace" letterSpacing="1.3">
-          OPTO-ELECTRONIC ADV. · VOL.6 NO.2 (2023)
+        <text x="180" y="156" textAnchor="middle" className="plt-cap">
+          <tspan className="plt-italic">Opto-Electronic Adv.</tspan> · Vol. 6, No. 2 (2023)
         </text>
       </svg>
     )
@@ -666,7 +788,7 @@ export function WorkSchematic({
   if (slug === 'speckle-sacnn') {
     return (
       <svg className="wk-plate-svg" viewBox="0 0 360 170" fill="none" aria-hidden="true">
-        <g transform="translate(18, 30)">
+        <g transform="translate(18, 28)">
           <rect width="68" height="68" rx="3" fill={K.wash} stroke={K.hair} />
           {[
             [18, 22, 2.8], [34, 16, 2.1], [50, 26, 2.9], [24, 42, 2.3],
@@ -674,24 +796,34 @@ export function WorkSchematic({
           ].map(([cx, cy, r], i) => (
             <circle key={i} cx={cx} cy={cy} r={r} fill={i === 4 ? K.vermilion : K.ink} fillOpacity="0.78" />
           ))}
-          <text x="34" y="88" textAnchor="middle" fill={K.muted} fontSize="8" fontFamily="monospace">SOURCE</text>
+          <text x="34" y="88" textAnchor="middle" fill={K.muted} fontSize="9.5">
+            Source
+          </text>
         </g>
         <g stroke={K.subtle} strokeWidth="1.15" fill="none">
-          <path d="M 92 64 C 118 64, 126 34, 154 34" />
-          <path d="M 92 64 L 154 64" stroke={K.vermilion} strokeWidth="1.5" />
-          <path d="M 92 64 C 118 64, 126 94, 154 94" />
+          <path d="M 92 62 C 118 62, 126 32, 152 32" />
+          <path d="M 92 62 L 152 62" stroke={K.vermilion} strokeWidth="1.5" />
+          <path d="M 92 62 C 118 62, 126 92, 152 92" />
         </g>
-        <rect x="158" y="18" width="88" height="92" rx="3" fill={K.vermilionWash} stroke={K.vermilion} strokeWidth="1.2" />
-        <text x="202" y="44" textAnchor="middle" fill={K.ink} fontSize="10" fontFamily="monospace" fontWeight="700">SACNN</text>
-        <text x="202" y="61" textAnchor="middle" fill={K.muted} fontSize="8" fontFamily="monospace">1-TO-ALL</text>
-        <text x="202" y="80" textAnchor="middle" fill={K.vermilion} fontSize="12" fontFamily="monospace" fontWeight="700">75×</text>
-        <text x="202" y="96" textAnchor="middle" fill={K.muted} fontSize="7.5" fontFamily="monospace">MEMORY</text>
+        <rect x="156" y="16" width="92" height="92" rx="3" fill={K.vermilionWash} stroke={K.vermilion} strokeWidth="1.2" />
+        <text x="202" y="36" textAnchor="middle" dominantBaseline="central" fill={K.ink} fontSize="10.5" fontWeight="600">
+          SACNN
+        </text>
+        <text x="202" y="52" textAnchor="middle" dominantBaseline="central" fill={K.muted} fontSize="9" className="plt-italic">
+          One-to-All
+        </text>
+        <text x="202" y="73" textAnchor="middle" dominantBaseline="central" fill={K.vermilion} fontSize="14.5" fontWeight="600">
+          75×
+        </text>
+        <text x="202" y="92" textAnchor="middle" dominantBaseline="central" fill={K.muted} fontSize="8.8">
+          Memory Range
+        </text>
         <g stroke={K.subtle} strokeWidth="1.15" fill="none">
-          <path d="M 252 36 C 266 36, 270 30, 284 30" />
-          <path d="M 252 64 L 284 64" stroke={K.vermilion} strokeWidth="1.4" />
-          <path d="M 252 92 C 266 92, 270 98, 284 98" />
+          <path d="M 254 34 C 266 34, 270 28, 284 28" />
+          <path d="M 254 62 L 284 62" stroke={K.vermilion} strokeWidth="1.4" />
+          <path d="M 254 90 C 266 90, 270 96, 284 96" />
         </g>
-        {[[290, 20], [290, 54], [290, 88]].map(([gx, gy], idx) => (
+        {[[290, 18], [290, 51], [290, 84]].map(([gx, gy], idx) => (
           <g key={idx} transform={`translate(${gx}, ${gy})`}>
             <rect width="46" height="22" rx="3" fill={K.wash} stroke={idx === 1 ? K.indigo : K.hair} strokeWidth="1" />
             <circle cx="11" cy="11" r="2.2" fill={K.vermilion} />
@@ -699,8 +831,11 @@ export function WorkSchematic({
             <circle cx="34" cy="14" r="1.9" fill={K.ink} fillOpacity="0.7" />
           </g>
         ))}
-        <text x="18" y="150" fill={K.muted} fontSize="8.5" fontFamily="monospace" letterSpacing="1.3">
-          OPTICS EXPRESS · VOL.29 NO.22 (2021)
+        <text x="313" y="116" textAnchor="middle" fill={K.indigo} fontSize="9.5">
+          Targets
+        </text>
+        <text x="180" y="156" textAnchor="middle" className="plt-cap">
+          <tspan className="plt-italic">Optics Express</tspan> · Vol. 29, No. 22 (2021)
         </text>
       </svg>
     )
@@ -709,30 +844,38 @@ export function WorkSchematic({
   if (slug === 'aberration-prdcnn') {
     return (
       <svg className="wk-plate-svg" viewBox="0 0 360 170" fill="none" aria-hidden="true">
-        <g transform="translate(60, 72)">
-          <circle r="44" stroke={K.hair} strokeDasharray="3 4" />
+        <g transform="translate(60, 68)">
+          <circle r="42" stroke={K.hair} strokeDasharray="3 4" />
           <g fill="none" stroke={K.indigo} strokeWidth="1.3">
-            <path d="M -36 -4 C -34 -28, -6 -38, 14 -32 C 36 -24, 40 -2, 34 18 C 26 38, -6 40, -24 30 C -38 22, -40 8, -36 -4 Z" />
-            <path d="M -24 -2 C -22 -18, -4 -25, 10 -20 C 24 -15, 26 2, 21 14 C 14 25, -8 25, -18 18 C -25 12, -26 4, -24 -2 Z" stroke={K.vermilion} />
+            <path d="M -35 -4 C -33 -27, -6 -36, 13 -30 C 35 -23, 38 -2, 33 17 C 25 36, -6 38, -23 29 C -36 21, -38 8, -35 -4 Z" />
+            <path d="M -23 -2 C -21 -17, -4 -24, 10 -19 C 23 -14, 25 2, 20 13 C 13 24, -8 24, -17 17 C -24 11, -25 4, -23 -2 Z" stroke={K.vermilion} />
             <ellipse cx="1" cy="0" rx="8" ry="6" stroke={K.ink} />
           </g>
-          <text x="0" y="61" textAnchor="middle" fill={K.muted} fontSize="8" fontFamily="monospace">ZERNIKE</text>
+          <text x="0" y="58" textAnchor="middle" fill={K.muted} fontSize="9.5">
+            Zernike
+          </text>
         </g>
-        <line x1="110" y1="72" x2="140" y2="72" stroke={K.subtle} strokeWidth="1.3" strokeDasharray="2.5 3" />
-        <rect x="144" y="38" width="76" height="68" rx="3" fill={K.vermilionWash} stroke={K.vermilion} strokeWidth="1.2" />
-        <text x="182" y="65" textAnchor="middle" fill={K.ink} fontSize="10" fontFamily="monospace" fontWeight="700">PRDCNN</text>
-        <text x="182" y="82" textAnchor="middle" fill={K.vermilion} fontSize="8" fontFamily="monospace">PHASE·R</text>
-        <line x1="226" y1="72" x2="254" y2="72" stroke={K.vermilion} strokeWidth="1.45" />
-        <g transform="translate(300, 72)">
-          <circle r="44" stroke={K.hair} strokeDasharray="3 4" />
-          <circle r="34" stroke={K.ink} strokeWidth="1.3" fill="none" />
-          <circle r="23" stroke={K.indigo} strokeWidth="1.2" fill="none" />
-          <circle r="12" stroke={K.vermilion} strokeWidth="1.3" fill="none" />
+        <line x1="108" y1="68" x2="136" y2="68" stroke={K.subtle} strokeWidth="1.3" strokeDasharray="2.5 3" />
+        <rect x="140" y="34" width="80" height="68" rx="3" fill={K.vermilionWash} stroke={K.vermilion} strokeWidth="1.2" />
+        <text x="180" y="59" textAnchor="middle" dominantBaseline="central" fill={K.ink} fontSize="10.2" fontWeight="600">
+          PRDCNN
+        </text>
+        <text x="180" y="77" textAnchor="middle" dominantBaseline="central" fill={K.vermilion} fontSize="8.8" className="plt-italic">
+          Phase Recovery
+        </text>
+        <line x1="224" y1="68" x2="252" y2="68" stroke={K.vermilion} strokeWidth="1.45" />
+        <g transform="translate(300, 68)">
+          <circle r="42" stroke={K.hair} strokeDasharray="3 4" />
+          <circle r="32" stroke={K.ink} strokeWidth="1.3" fill="none" />
+          <circle r="22" stroke={K.indigo} strokeWidth="1.2" fill="none" />
+          <circle r="11.5" stroke={K.vermilion} strokeWidth="1.3" fill="none" />
           <circle r="2.6" fill={K.vermilion} />
-          <text x="0" y="61" textAnchor="middle" fill={K.indigo} fontSize="8" fontFamily="monospace">CORRECTED</text>
+          <text x="0" y="58" textAnchor="middle" fill={K.indigo} fontSize="9.5">
+            Corrected
+          </text>
         </g>
-        <text x="18" y="150" fill={K.muted} fontSize="8.5" fontFamily="monospace" letterSpacing="1.3">
-          J. MICROSCOPY · VOL.286 NO.1 (2022)
+        <text x="180" y="156" textAnchor="middle" className="plt-cap">
+          <tspan className="plt-italic">J. Microscopy</tspan> · Vol. 286, No. 1 (2022)
         </text>
       </svg>
     )
@@ -742,62 +885,150 @@ export function WorkSchematic({
     return (
       <svg className="wk-plate-svg" viewBox="0 0 360 170" fill="none" aria-hidden="true">
         {[0, 1, 2, 3].map((col) => (
-          <g key={col} transform={`translate(${22 + col * 32}, 30)`}>
+          <g key={col} transform={`translate(${22 + col * 32}, 28)`}>
             <rect width="24" height="20" rx="2.5" fill={col === 3 ? K.vermilionWash : K.wash} stroke={col === 3 ? K.vermilion : K.ochre} strokeWidth="1.1" />
             <rect y="28" width="24" height="20" rx="2.5" fill={K.wash} stroke={K.indigo} strokeOpacity="0.65" strokeWidth="1.05" />
             <rect y="56" width="24" height="20" rx="2.5" fill={K.wash} stroke={K.hair} strokeWidth="1" />
             {col < 3 && <line x1="24" y1="38" x2="32" y2="38" stroke={K.vermilion} strokeWidth="1.15" />}
           </g>
         ))}
-        <text x="80" y="126" textAnchor="middle" fill={K.muted} fontSize="8" fontFamily="monospace">DENSE FEATURE REUSE</text>
-        <g transform="translate(174, 28)">
-          <line x1="0" y1="54" x2="162" y2="54" stroke={K.hair} strokeWidth="1.6" strokeLinecap="round" />
-          <rect x="0" y="50" width="38" height="8" rx="4" fill={K.subtle} fillOpacity="0.35" />
-          <rect x="38" y="46" width="122" height="16" rx="8" fill={K.vermilionWash} stroke={K.vermilion} strokeWidth="1.15" />
+        <text x="82" y="124" textAnchor="middle" fill={K.muted} fontSize="9.2">
+          Dense Feature Reuse
+        </text>
+        <g transform="translate(174, 24)">
+          <line x1="0" y1="52" x2="162" y2="52" stroke={K.hair} strokeWidth="1.6" strokeLinecap="round" />
+          <rect x="0" y="48" width="38" height="8" rx="4" fill={K.subtle} fillOpacity="0.35" />
+          <rect x="38" y="44" width="122" height="16" rx="8" fill={K.vermilionWash} stroke={K.vermilion} strokeWidth="1.15" />
           {[10, 44, 78, 112, 146].map((x, i) => (
-            <line key={i} x1={x} y1="28" x2={x} y2="80" stroke={i >= 1 && i <= 3 ? K.indigo : K.hair} strokeWidth="1.2" />
+            <line key={i} x1={x} y1="26" x2={x} y2="78" stroke={i >= 1 && i <= 3 ? K.indigo : K.hair} strokeWidth="1.2" />
           ))}
-          <text x="98" y="102" textAnchor="middle" fill={K.vermilion} fontSize="8" fontFamily="monospace">EXTENDED DOF</text>
+          <text x="81" y="100" textAnchor="middle" fill={K.vermilion} fontSize="9.2">
+            Extended Depth of Field
+          </text>
         </g>
-        <text x="20" y="150" fill={K.muted} fontSize="8.5" fontFamily="monospace" letterSpacing="1.3">
-          ACTA OPTICA SINICA · VOL.42 NO.4 (2022)
+        <text x="180" y="156" textAnchor="middle" className="plt-cap">
+          <tspan className="plt-italic">Acta Optica Sinica</tspan> · Vol. 42, No. 4 (2022)
         </text>
       </svg>
     )
   }
 
   if (slug === 'clash-pooling') {
+    const nodes: { cx: number; cy: number; code: string; col: string; anchor: 'start' | 'end'; dx: number }[] = [
+      { cx: 32, cy: -26, code: 'JP', col: K.ochre, anchor: 'start', dx: 7 },
+      { cx: 36, cy: 18, code: 'SG', col: K.ink, anchor: 'start', dx: 7 },
+      { cx: -34, cy: -22, code: 'US', col: K.indigo, anchor: 'end', dx: -7 },
+      { cx: -28, cy: 28, code: 'HK', col: K.vermilion, anchor: 'end', dx: -7 },
+    ]
     return (
       <svg className="wk-plate-svg" viewBox="0 0 360 170" fill="none" aria-hidden="true">
-        <g transform="translate(84, 74)">
+        <g transform="translate(86, 72)">
           <circle r="44" stroke={K.hair} strokeDasharray="3 4" />
           <circle r="24" stroke={K.subtle} />
           <circle r="4.2" fill={K.vermilion} />
-          {[
-            [32, -26, 'JP', K.ochre],
-            [38, 18, 'SG', K.ink],
-            [-34, -22, 'US', K.indigo],
-            [-28, 30, 'HK', K.vermilion],
-          ].map(([cx, cy, code, col], idx) => (
-            <g key={idx}>
-              <line x1="0" y1="0" x2={cx as number} y2={cy as number} stroke={K.hair} strokeWidth="1" />
-              <circle cx={cx as number} cy={cy as number} r="3.8" fill={col as string} />
-              <text x={(cx as number) + 8} y={(cy as number) + 3} fill={K.ink} fontSize="8" fontFamily="monospace">
-                {code as string}
+          {nodes.map((n) => (
+            <g key={n.code}>
+              <line x1="0" y1="0" x2={n.cx} y2={n.cy} stroke={K.hair} strokeWidth="1" />
+              <circle cx={n.cx} cy={n.cy} r="3.8" fill={n.col} />
+              <text
+                x={n.cx + n.dx}
+                y={n.cy}
+                textAnchor={n.anchor}
+                dominantBaseline="central"
+                fill={K.ink}
+                fontSize="8.2"
+                className="plt-tech"
+              >
+                {n.code}
               </text>
             </g>
           ))}
         </g>
-        <line x1="168" y1="26" x2="168" y2="122" stroke={K.hair} strokeDasharray="2.5 3.5" />
-        <g transform="translate(186, 32)">
-          <text x="0" y="16" fill={K.vermilion} fontSize="9.5" fontFamily="monospace" fontWeight="700">0.05s HOT RELOAD</text>
-          <line x1="0" y1="25" x2="146" y2="25" stroke={K.hair} />
-          <text x="0" y="45" fill={K.ink} fontSize="8.5" fontFamily="monospace">ZERO DISCONNECT</text>
-          <text x="0" y="63" fill={K.ochre} fontSize="8.5" fontFamily="monospace">GLOBAL → POOL → NODE</text>
-          <text x="0" y="81" fill={K.indigo} fontSize="8" fontFamily="monospace">LIVE EXIT-IP</text>
+        <line x1="166" y1="22" x2="166" y2="126" stroke={K.hair} strokeDasharray="2.5 3.5" />
+        <g transform="translate(182, 28)">
+          <text x="0" y="12" fill={K.vermilion} fontSize="10.5" fontWeight="600" letterSpacing="0.03em">
+            0.05s Hot Reload
+          </text>
+          <line x1="0" y1="21" x2="156" y2="21" stroke={K.hair} />
+          <text x="0" y="42" fill={K.ink} fontSize="9.5">Zero-Disconnect Switch</text>
+          <text x="0" y="62" fill={K.ochre} fontSize="9.5">Global → Pool → Node</text>
+          <text x="0" y="82" fill={K.indigo} fontSize="9.5">Live Exit-IP Probing</text>
         </g>
-        <text x="20" y="150" fill={K.muted} fontSize="8.5" fontFamily="monospace" letterSpacing="1.4">
-          MIHOMO CORE · DETERMINISTIC REGIONAL POOLS
+        <text x="180" y="156" textAnchor="middle" className="plt-cap">
+          Mihomo Core · Deterministic Regional Pools
+        </text>
+      </svg>
+    )
+  }
+
+  if (slug === 'any-translate') {
+    const adapters = [
+      { y: 26, name: 'OpenAI', col: K.ink },
+      { y: 48, name: 'Anthropic', col: K.vermilion },
+      { y: 70, name: 'Gemini', col: K.indigo },
+      { y: 92, name: 'Ollama', col: K.ochre },
+      { y: 114, name: 'JSON', col: K.muted },
+    ]
+    return (
+      <svg className="wk-plate-svg" viewBox="0 0 360 170" fill="none" aria-hidden="true">
+        {adapters.map((a) => (
+          <g key={a.name}>
+            <circle cx="24" cy={a.y} r="2.6" fill={a.col} />
+            <text
+              x="32"
+              y={a.y}
+              dominantBaseline="central"
+              fill={K.ink}
+              fontSize="8.4"
+              className="plt-tech"
+            >
+              {a.name}
+            </text>
+            <path
+              d={`M 90 ${a.y} C 110 ${a.y}, 114 70, 134 70`}
+              stroke={K.subtle}
+              strokeOpacity="0.65"
+              strokeWidth="1.05"
+            />
+          </g>
+        ))}
+
+        <rect x="134" y="36" width="92" height="68" rx="4" fill={K.vermilionWash} stroke={K.vermilion} strokeWidth="1.25" />
+        <text x="180" y="54" textAnchor="middle" dominantBaseline="central" fill={K.ink} fontSize="10.2" fontWeight="600">
+          AngelScript
+        </text>
+        <text x="180" y="70" textAnchor="middle" dominantBaseline="central" fill={K.vermilion} fontSize="8.8" className="plt-italic">
+          Single-File
+        </text>
+        <line x1="148" y1="80" x2="212" y2="80" stroke={K.vermilion} strokeOpacity="0.32" />
+        <text x="180" y="92" textAnchor="middle" dominantBaseline="central" fill={K.muted} fontSize="7.8" className="plt-tech">
+          LRU 64 · 10m
+        </text>
+
+        <line x1="226" y1="70" x2="250" y2="70" stroke={K.vermilion} strokeWidth="1.4" />
+        <path d="M 246 66.5 L 251 70 L 246 73.5" stroke={K.vermilion} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+
+        <g transform="translate(254, 38)">
+          <rect width="88" height="60" rx="4" fill={K.wash} stroke={K.indigo} strokeOpacity="0.58" strokeWidth="1.15" />
+          <line x1="0" y1="14" x2="88" y2="14" stroke={K.hair} strokeWidth="0.9" />
+          <circle cx="9" cy="7" r="1.5" fill={K.vermilion} fillOpacity="0.7" />
+          <circle cx="15" cy="7" r="1.5" fill={K.ochre} fillOpacity="0.7" />
+          <circle cx="21" cy="7" r="1.5" fill={K.indigo} fillOpacity="0.7" />
+          <text x="10" y="30" dominantBaseline="central" fill={K.muted} fontSize="7.6" className="plt-tech">
+            SRC
+          </text>
+          <rect x="30" y="27.5" width="48" height="5" rx="2.5" fill={K.subtle} fillOpacity="0.32" />
+          <text x="10" y="46" dominantBaseline="central" fill={K.vermilion} fontSize="7.6" className="plt-tech">
+            TL
+          </text>
+          <rect x="30" y="43.5" width="42" height="5" rx="2.5" fill={K.vermilionWash} stroke={K.vermilion} strokeWidth="0.9" />
+          <text x="44" y="76" textAnchor="middle" fill={K.indigo} fontSize="9.2">
+            PotPlayer Live
+          </text>
+        </g>
+
+        <text x="180" y="156" textAnchor="middle" className="plt-cap">
+          5 Protocol Adapters · 17 Presets · Zero Daemon
         </text>
       </svg>
     )

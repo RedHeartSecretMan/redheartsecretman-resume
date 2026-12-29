@@ -167,3 +167,23 @@ test('copy stays free of third-person leaks, inflated adjectives, and stale coun
     }
   }
 })
+
+test('every work slug has a bespoke plate diagram using project font tokens', () => {
+  const worksSrc = read('web/src/data/works.ts')
+  const artworkSrc = read('web/src/ui/Artwork.tsx')
+  const slugs = new Set([...worksSrc.matchAll(/slug:\s*'([a-z0-9-]+)'/g)].map((m) => m[1]))
+  assert.ok(slugs.size >= 10, `Expected at least 10 work slugs, found ${slugs.size}`)
+
+  for (const slug of slugs) {
+    assert.match(
+      artworkSrc,
+      new RegExp(`slug\\s*===\\s*'${slug}'`),
+      `Missing bespoke WorkSchematic branch for slug: ${slug}`,
+    )
+  }
+  assert.doesNotMatch(
+    artworkSrc,
+    /fontFamily\s*=\s*["']monospace["']/,
+    'Artwork.tsx must use CSS font tokens instead of hardcoded monospace',
+  )
+})
